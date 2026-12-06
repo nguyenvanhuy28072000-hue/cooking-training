@@ -299,6 +299,25 @@ footer {
   font-weight: bold;
 }
 
+#stepPhoto {
+  display: none;
+}
+
+.step-photo-preview {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.step-photo {
+  width: 100%;
+  max-width: 400px;
+  display: block;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
 </style>
 </head>
 
@@ -357,7 +376,25 @@ footer {
 
     <textarea id="stepDescription"
       placeholder="調理方法や注意点を入力してください"></textarea>
+    <label class="upload-button">
 
+  📷 この工程の写真を追加
+
+  <input
+
+    type="file"
+
+    id="stepPhoto"
+
+    accept="image/*"
+
+    onchange="previewStepPhoto(this)"
+
+  >
+
+</label>
+
+<div id="stepPhotoPreview"></div>
     <button class="add-button" onclick="addStep()">
       ＋ 工程を追加
     </button>

@@ -64,14 +64,27 @@ function renderCategories() {
   const container = document.getElementById("categoryList");
 
   container.innerHTML = categories.map(category => {
-    const dishesHTML = category.dishes.length
-      ? category.dishes.map(dish => `
-          <button class="dish"
-            onclick="openDish('${dish.id}')">
-            ${escapeHTML(dish.name)}
-          </button>
-        `).join("")
-      : `<div class="empty">まだ料理が登録されていません。</div>`;
+    
+const dishesHTML = category.dishes.length
+  ? category.dishes.map(dish => `
+      <div class="dish-item">
+        <button class="dish"
+          onclick="openDish('${dish.id}')">
+          ${escapeHTML(dish.name)}
+        </button>
+
+        <button class="dish-edit"
+          onclick="editDish('${category.id}', '${dish.id}')">
+          編集
+        </button>
+
+        <button class="dish-delete"
+          onclick="deleteDish('${category.id}', '${dish.id}')">
+          削除
+        </button>
+      </div>
+    `).join("")
+  : `<div class="empty">まだ料理が登録されていません。</div>`;
 
     return `
       <section class="category">
@@ -197,6 +210,40 @@ function openDish(dishId) {
 function goHome() {
   document.getElementById("detailPage").style.display = "none";
   document.getElementById("homePage").style.display = "block";
+}
+
+function editDish(categoryId, dishId) {
+  const category = categories.find(item => item.id === categoryId);
+  if (!category) return;
+
+  const dish = category.dishes.find(item => item.id === dishId);
+  if (!dish) return;
+
+  const name = prompt("料理名を変更してください。", dish.name);
+
+  if (!name || !name.trim()) return;
+
+  dish.name = name.trim();
+
+  saveData();
+  renderCategories();
+}
+
+function deleteDish(categoryId, dishId) {
+  const category = categories.find(item => item.id === categoryId);
+  if (!category) return;
+
+  const dish = category.dishes.find(item => item.id === dishId);
+  if (!dish) return;
+
+  if (!confirm(`「${dish.name}」を削除しますか？`)) return;
+
+  category.dishes = category.dishes.filter(
+    item => item.id !== dishId
+  );
+
+  saveData();
+  renderCategories();
 }
 
 // 初期表示

@@ -283,14 +283,31 @@ function renderDetails() {
     `).join("");
 
   // 調理工程表示
-  document.getElementById("stepList").innerHTML =
-    d.steps.map((item, index) => `
-      <div class="saved-item">
-        <strong>${index + 1}. ${escapeHTML(item.title)}</strong>
-        <p>${escapeHTML(item.description)}</p>
-        <button onclick="removeStep(${index})">削除</button>
-      </div>
-    `).join("");
+  
+document.getElementById("stepList").innerHTML =
+  d.steps.map((item, index) => `
+    <div class="saved-item">
+
+      <strong>
+        ${index + 1}. ${escapeHTML(item.title)}
+      </strong>
+
+      <p>${escapeHTML(item.description)}</p>
+
+      ${item.photo ? `
+        <img
+          src="${item.photo}"
+          class="step-photo"
+        >
+      ` : ""}
+
+      <button onclick="removeStep(${index})">
+        削除
+      </button>
+
+    </div>
+  `).join("");
+
 
   // 完了チェック表示
   document.getElementById("checkList").innerHTML =
@@ -335,9 +352,13 @@ function removeMaterial(index) {
 }
 
 // 調理工程追加
+
 function addStep() {
-  const title = document.getElementById("stepTitle").value.trim();
-  const description = document.getElementById("stepDescription").value.trim();
+  const title =
+    document.getElementById("stepTitle").value.trim();
+
+  const description =
+    document.getElementById("stepDescription").value.trim();
 
   if (!title) {
     alert("工程名を入力してください。");
@@ -346,14 +367,20 @@ function addStep() {
 
   currentDish.details.steps.push({
     title: title,
-    description: description
+    description: description,
+    photo: selectedStepPhoto
   });
 
   document.getElementById("stepTitle").value = "";
   document.getElementById("stepDescription").value = "";
+  document.getElementById("stepPhoto").value = "";
+  document.getElementById("stepPhotoPreview").innerHTML = "";
+
+  selectedStepPhoto = "";
 
   saveAndRender();
 }
+
 
 // 工程削除
 function removeStep(index) {
@@ -445,6 +472,34 @@ function goHome() {
   document.getElementById("homePage").style.display = "block";
 
   renderCategories();
+}
+
+let selectedStepPhoto = "";
+
+function previewStepPhoto(input) {
+  const file = input.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("画像ファイルを選択してください。");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    selectedStepPhoto = event.target.result;
+
+    document.getElementById("stepPhotoPreview").innerHTML = `
+      <img
+        src="${selectedStepPhoto}"
+        class="step-photo-preview"
+      >
+    `;
+  };
+
+  reader.readAsDataURL(file);
 }
 
 // 初期表示

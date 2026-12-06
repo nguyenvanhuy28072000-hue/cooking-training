@@ -197,6 +197,108 @@ footer {
     align-items: flex-start;
   }
 }
+
+/* 入力欄 */
+.detail-section input,
+.detail-section textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.detail-section textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.input-row input:first-child {
+  flex: 2;
+}
+
+.input-row input:last-child {
+  flex: 1;
+}
+
+/* 追加ボタン */
+.add-button {
+  background: #eeeeee;
+  color: #222;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* 登録済み項目 */
+.saved-item {
+  background: #f5f5f5;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.saved-item button {
+  background: #e5e5e5;
+  margin-top: 6px;
+  padding: 7px 10px;
+}
+
+.saved-item label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.saved-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+
+/* 写真・動画追加 */
+.media-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.upload-button {
+  display: inline-block;
+  background: #333;
+  color: white;
+  padding: 12px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.upload-button input {
+  display: none;
+}
+
+.media-preview {
+  max-width: 100%;
+  width: 100%;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.save-button {
+  width: 100%;
+  background: #202020;
+  color: white;
+  padding: 16px;
+  margin-top: 25px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
 </style>
 </head>
 
@@ -220,33 +322,92 @@ footer {
     <div id="categoryList"></div>
   </div>
 
-  <div id="detailPage">
-    <button class="back-button" onclick="goHome()">
-      ← 戻る
+  
+<div id="detailPage">
+
+  <button class="back-button" onclick="goHome()">
+    ← 料理一覧に戻る
+  </button>
+
+  <h2 id="detailDishName"></h2>
+
+  <!-- 材料 -->
+  <div class="detail-section">
+    <h3>① 材料・分量</h3>
+
+    <div id="materialList"></div>
+
+    <div class="input-row">
+      <input id="materialName" placeholder="材料名">
+      <input id="materialAmount" placeholder="分量">
+    </div>
+
+    <button class="add-button" onclick="addMaterial()">
+      ＋ 材料を追加
     </button>
-
-    <h2 id="detailDishName"></h2>
-
-    <div class="detail-section">
-      <h3>材料</h3>
-      <p class="detail-placeholder">材料を登録できます。</p>
-    </div>
-
-    <div class="detail-section">
-      <h3>調理工程</h3>
-      <p class="detail-placeholder">調理手順を登録できます。</p>
-    </div>
-
-    <div class="detail-section">
-      <h3>動画・写真</h3>
-      <p class="detail-placeholder">調理動画や写真を追加できます。</p>
-    </div>
-
-    <div class="detail-section">
-      <h3>完成チェック</h3>
-      <p class="detail-placeholder">完成基準を登録できます。</p>
-    </div>
   </div>
+
+  <!-- 調理工程 -->
+  <div class="detail-section">
+    <h3>② 調理工程</h3>
+
+    <div id="stepList"></div>
+
+    <input id="stepTitle" placeholder="工程名（例：スープを加熱する）">
+
+    <textarea id="stepDescription"
+      placeholder="調理方法や注意点を入力してください"></textarea>
+
+    <button class="add-button" onclick="addStep()">
+      ＋ 工程を追加
+    </button>
+  </div>
+
+  <!-- 動画・写真 -->
+  <div class="detail-section">
+    <h3>③ 動画・写真</h3>
+
+    <div class="media-buttons">
+      <label class="upload-button">
+        📷 写真を追加
+        <input type="file"
+          accept="image/*"
+          multiple
+          onchange="addMedia(this)">
+      </label>
+
+      <label class="upload-button">
+        🎥 動画を追加
+        <input type="file"
+          accept="video/*"
+          multiple
+          onchange="addMedia(this)">
+      </label>
+    </div>
+
+    <div id="mediaList"></div>
+  </div>
+
+  <!-- 完了チェック -->
+  <div class="detail-section">
+    <h3>④ 完了チェック</h3>
+
+    <div id="checkList"></div>
+
+    <input id="checkName"
+      placeholder="確認項目を入力（例：盛り付けを確認）">
+
+    <button class="add-button" onclick="addCheck()">
+      ＋ チェック項目を追加
+    </button>
+  </div>
+
+  <button class="save-button" onclick="saveDishDetails()">
+    内容を保存する
+  </button>
+
+</div>
+
 
 </main>
 

@@ -186,25 +186,45 @@ function addDish(categoryId) {
 }
 
 // 料理を開く
+
+let currentDish = null;
+let currentMediaUrls = [];
+
 function openDish(dishId) {
-  let selectedDish = null;
+  currentDish = null;
 
   for (const category of categories) {
-    selectedDish = category.dishes.find(
-      dish => dish.id === dishId
+    const dish = category.dishes.find(
+      item => item.id === dishId
     );
 
-    if (selectedDish) break;
+    if (dish) {
+      currentDish = dish;
+      break;
+    }
   }
 
-  if (!selectedDish) return;
+  if (!currentDish) return;
+
+  // 古いデータにも対応
+  if (!currentDish.details) {
+    currentDish.details = {
+      materials: [],
+      steps: [],
+      checks: [],
+      media: []
+    };
+  }
 
   document.getElementById("homePage").style.display = "none";
   document.getElementById("detailPage").style.display = "block";
 
   document.getElementById("detailDishName").textContent =
-    selectedDish.name;
+    currentDish.name;
+
+  renderDetails();
 }
+
 
 // ホームに戻る
 function goHome() {
@@ -243,6 +263,187 @@ function deleteDish(categoryId, dishId) {
   );
 
   saveData();
+  renderCategories();
+}
+
+
+function renderDetails() {
+  if (!currentDish) return;
+
+  const d = currentDish.details;
+
+  // 材料表示
+  document.getElementById("materialList").innerHTML =
+    d.materials.map((item, index) => `
+      <div class="saved-item">
+        <strong>${escapeHTML(item.name)}</strong>
+        ：${escapeHTML(item.amount)}
+        <button onclick="removeMaterial(${index})">削除</button>
+      </div>
+    `).join("");
+
+  // 調理工程表示
+  document.getElementById("stepList").innerHTML =
+    d.steps.map((item, index) => `
+      <div class="saved-item">
+        <strong>${index + 1}. ${escapeHTML(item.title)}</strong>
+        <p>${escapeHTML(item.description)}</p>
+        <button onclick="removeStep(${index})">削除</button>
+      </div>
+    `).join("");
+
+  // 完了チェック表示
+  document.getElementById("checkList").innerHTML =
+    d.checks.map((item, index) => `
+      <div class="saved-item">
+        <label>
+          <input type="checkbox"
+            ${item.done ? "checked" : ""}
+            onchange="toggleCheck(${index}, this.checked)">
+          ${escapeHTML(item.name)}
+        </label>
+        <button onclick="removeCheck(${index})">削除</button>
+      </div>
+    `).join("");
+}
+
+// 材料追加
+function addMaterial() {
+  const name = document.getElementById("materialName").value.trim();
+  const amount = document.getElementById("materialAmount").value.trim();
+
+  if (!name) {
+    alert("材料名を入力してください。");
+    return;
+  }
+
+  currentDish.details.materials.push({
+    name: name,
+    amount: amount
+  });
+
+  document.getElementById("materialName").value = "";
+  document.getElementById("materialAmount").value = "";
+
+  saveAndRender();
+}
+
+// 材料削除
+function removeMaterial(index) {
+  currentDish.details.materials.splice(index, 1);
+  saveAndRender();
+}
+
+// 調理工程追加
+function addStep() {
+  const title = document.getElementById("stepTitle").value.trim();
+  const description = document.getElementById("stepDescription").value.trim();
+
+  if (!title) {
+    alert("工程名を入力してください。");
+    return;
+  }
+
+  currentDish.details.steps.push({
+    title: title,
+    description: description
+  });
+
+  document.getElementById("stepTitle").value = "";
+  document.getElementById("stepDescription").value = "";
+
+  saveAndRender();
+}
+
+// 工程削除
+function removeStep(index) {
+  currentDish.details.steps.splice(index, 1);
+  saveAndRender();
+}
+
+// 完了チェック追加
+function addCheck() {
+  const name = document.getElementById("checkName").value.trim();
+
+  if (!name) {
+    alert("確認項目を入力してください。");
+    return;
+  }
+
+  currentDish.details.checks.push({
+    name: name,
+    done: false
+  });
+
+  document.getElementById("checkName").value = "";
+
+  saveAndRender();
+}
+
+// チェック状態変更
+function toggleCheck(index, checked) {
+  currentDish.details.checks[index].done = checked;
+  saveData();
+}
+
+// チェック削除
+function removeCheck(index) {
+  currentDish.details.checks.splice(index, 1);
+  saveAndRender();
+}
+
+// 写真・動画追加
+function addMedia(input) {
+  const files = Array.from(input.files || []);
+
+  files.forEach(file => {
+    const url = URL.createObjectURL(file);
+
+    currentMediaUrls.push(url);
+
+    const item = document.createElement("div");
+    item.className = "saved-item";
+
+    let preview;
+
+    if (file.type.startsWith("image/")) {
+      preview = document.createElement("img");
+    } else if (file.type.startsWith("video/")) {
+      preview = document.createElement("video");
+      preview.controls = true;
+    } else {
+      return;
+    }
+
+    preview.src = url;
+    preview.className = "media-preview";
+
+    const name = document.createElement("p");
+    name.textContent = file.name;
+
+    item.appendChild(preview);
+    item.appendChild(name);
+
+    document.getElementById("mediaList").appendChild(item);
+  });
+
+  input.value = "";
+}
+
+// 保存して再表示
+function saveAndRender() {
+  saveData();
+  renderDetails();
+}
+
+// 料理ページから戻る
+function goHome() {
+  currentMediaUrls.forEach(url => URL.revokeObjectURL(url));
+  currentMediaUrls = [];
+
+  document.getElementById("detailPage").style.display = "none";
+  document.getElementById("homePage").style.display = "block";
+
   renderCategories();
 }
 

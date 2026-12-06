@@ -215,6 +215,9 @@ function openDish(dishId) {
       media: []
     };
   }
+  if (!currentDish.details.media) {
+  currentDish.details.media = [];
+}
 
   document.getElementById("homePage").style.display = "none";
   document.getElementById("detailPage").style.display = "block";

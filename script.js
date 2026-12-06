@@ -267,49 +267,48 @@ function deleteDish(categoryId, dishId) {
 }
 
 
+
 function renderDetails() {
   if (!currentDish) return;
 
   const d = currentDish.details;
 
-  // 材料表示
+  // 材料
   document.getElementById("materialList").innerHTML =
     d.materials.map((item, index) => `
       <div class="saved-item">
         <strong>${escapeHTML(item.name)}</strong>
         ：${escapeHTML(item.amount)}
-        <button onclick="removeMaterial(${index})">削除</button>
+
+        <div class="item-actions">
+          <button onclick="editMaterial(${index})">編集</button>
+          <button onclick="removeMaterial(${index})">削除</button>
+        </div>
       </div>
     `).join("");
 
-  // 調理工程表示
-  
-document.getElementById("stepList").innerHTML =
-  d.steps.map((item, index) => `
-    <div class="saved-item">
+  // 調理工程
+  document.getElementById("stepList").innerHTML =
+    d.steps.map((item, index) => `
+      <div class="saved-item">
+        <strong>${index + 1}. ${escapeHTML(item.title)}</strong>
 
-      <strong>
-        ${index + 1}. ${escapeHTML(item.title)}
-      </strong>
+        <p>${escapeHTML(item.description)}</p>
 
-      <p>${escapeHTML(item.description)}</p>
+        ${item.photo ? `
+          <img src="${item.photo}" class="step-photo">
+        ` : ""}
 
-      ${item.photo ? `
-        <img
-          src="${item.photo}"
-          class="step-photo"
-        >
-      ` : ""}
+        <div class="item-actions">
+          <button onclick="editStep(${index})">編集</button>
+          <button onclick="replaceStepPhoto(${index})">写真変更</button>
+          <button onclick="deleteStepPhoto(${index})">写真削除</button>
+          <button onclick="removeStep(${index})">工程削除</button>
+        </div>
+      </div>
+    `).join("");
 
-      <button onclick="removeStep(${index})">
-        削除
-      </button>
-
-    </div>
-  `).join("");
-
-
-  // 完了チェック表示
+  // 完了チェック
   document.getElementById("checkList").innerHTML =
     d.checks.map((item, index) => `
       <div class="saved-item">
@@ -319,10 +318,17 @@ document.getElementById("stepList").innerHTML =
             onchange="toggleCheck(${index}, this.checked)">
           ${escapeHTML(item.name)}
         </label>
-        <button onclick="removeCheck(${index})">削除</button>
+
+        <div class="item-actions">
+          <button onclick="editCheck(${index})">編集</button>
+          <button onclick="removeCheck(${index})">削除</button>
+        </div>
       </div>
     `).join("");
+
+  renderMedia();
 }
+
 
 // 材料追加
 function addMaterial() {
@@ -345,11 +351,6 @@ function addMaterial() {
   saveAndRender();
 }
 
-// 材料削除
-function removeMaterial(index) {
-  currentDish.details.materials.splice(index, 1);
-  saveAndRender();
-}
 
 // 調理工程追加
 
@@ -381,13 +382,6 @@ function addStep() {
   saveAndRender();
 }
 
-
-// 工程削除
-function removeStep(index) {
-  currentDish.details.steps.splice(index, 1);
-  saveAndRender();
-}
-
 // 完了チェック追加
 function addCheck() {
   const name = document.getElementById("checkName").value.trim();
@@ -413,49 +407,155 @@ function toggleCheck(index, checked) {
   saveData();
 }
 
-// チェック削除
-function removeCheck(index) {
-  currentDish.details.checks.splice(index, 1);
-  saveAndRender();
+
+/* 写真・動画一覧の表示 */
+function renderMedia() {
+  const container = document.getElementById("mediaList");
+  const media = currentDish.details.media || [];
+
+  container.innerHTML = "";
+
+  media.forEach((item, index) => {
+    const box = document.createElement("div");
+    box.className = "saved-item";
+
+    const name = document.createElement("p");
+    name.textContent = item.name;
+    box.appendChild(name);
+
+    let preview;
+
+    if (item.type === "image") {
+      preview = document.createElement("img");
+      preview.src = item.data;
+    } else {
+      preview = document.createElement("video");
+      preview.src = item.data;
+      preview.controls = true;
+    }
+
+    preview.className = "media-preview";
+    box.appendChild(preview);
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "ファイル変更";
+    editButton.onclick = () => replaceMedia(index);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "削除";
+    deleteButton.onclick = () => deleteMedia(index);
+
+    box.appendChild(editButton);
+    box.appendChild(deleteButton);
+
+    container.appendChild(box);
+  });
 }
 
-// 写真・動画追加
+/* 写真・動画の追加 */
 function addMedia(input) {
   const files = Array.from(input.files || []);
 
   files.forEach(file => {
-    const url = URL.createObjectURL(file);
-
-    currentMediaUrls.push(url);
-
-    const item = document.createElement("div");
-    item.className = "saved-item";
-
-    let preview;
-
-    if (file.type.startsWith("image/")) {
-      preview = document.createElement("img");
-    } else if (file.type.startsWith("video/")) {
-      preview = document.createElement("video");
-      preview.controls = true;
-    } else {
+    if (!file.type.startsWith("image/") &&
+        !file.type.startsWith("video/")) {
       return;
     }
 
-    preview.src = url;
-    preview.className = "media-preview";
+    const isImage = file.type.startsWith("image/");
 
-    const name = document.createElement("p");
-    name.textContent = file.name;
+    if (isImage) {
+      const reader = new FileReader();
 
-    item.appendChild(preview);
-    item.appendChild(name);
+      reader.onload = function(event) {
+        currentDish.details.media.push({
+          name: file.name,
+          type: "image",
+          data: event.target.result
+        });
 
-    document.getElementById("mediaList").appendChild(item);
+        saveAndRender();
+      };
+
+      reader.readAsDataURL(file);
+
+    } else {
+      const url = URL.createObjectURL(file);
+
+      currentMediaUrls.push(url);
+
+      currentDish.details.media.push({
+        name: file.name,
+        type: "video",
+        data: url
+      });
+
+      renderMedia();
+    }
   });
 
   input.value = "";
 }
+
+/* 写真・動画の変更 */
+function replaceMedia(index) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*,video/*";
+
+  input.onchange = function() {
+    const file = input.files[0];
+    if (!file) return;
+
+    const isImage = file.type.startsWith("image/");
+    const isVideo = file.type.startsWith("video/");
+
+    if (!isImage && !isVideo) {
+      alert("画像または動画を選択してください。");
+      return;
+    }
+
+    if (isImage) {
+      const reader = new FileReader();
+
+      reader.onload = function(event) {
+        currentDish.details.media[index] = {
+          name: file.name,
+          type: "image",
+          data: event.target.result
+        };
+
+        saveAndRender();
+      };
+
+      reader.readAsDataURL(file);
+
+    } else {
+      const url = URL.createObjectURL(file);
+      currentMediaUrls.push(url);
+
+      currentDish.details.media[index] = {
+        name: file.name,
+        type: "video",
+        data: url
+      };
+
+      renderMedia();
+    }
+  };
+
+  input.click();
+}
+
+/* 写真・動画の削除 */
+function deleteMedia(index) {
+  if (!confirm("この写真・動画を削除しますか？")) return;
+
+  currentDish.details.media.splice(index, 1);
+
+  saveAndRender();
+}
+
 
 // 保存して再表示
 function saveAndRender() {
@@ -500,6 +600,110 @@ function previewStepPhoto(input) {
   };
 
   reader.readAsDataURL(file);
+}
+
+
+/* 材料の編集 */
+function editMaterial(index) {
+  const item = currentDish.details.materials[index];
+
+  const name = prompt("材料名", item.name);
+  if (name === null || !name.trim()) return;
+
+  const amount = prompt("分量", item.amount);
+  if (amount === null) return;
+
+  item.name = name.trim();
+  item.amount = amount.trim();
+
+  saveAndRender();
+}
+
+/* 材料の削除 */
+function removeMaterial(index) {
+  if (!confirm("この材料を削除しますか？")) return;
+
+  currentDish.details.materials.splice(index, 1);
+  saveAndRender();
+}
+
+/* 調理工程の編集 */
+function editStep(index) {
+  const item = currentDish.details.steps[index];
+
+  const title = prompt("工程名", item.title);
+  if (title === null || !title.trim()) return;
+
+  const description = prompt("調理方法・説明", item.description);
+  if (description === null) return;
+
+  item.title = title.trim();
+  item.description = description.trim();
+
+  saveAndRender();
+}
+
+/* 工程の削除 */
+function removeStep(index) {
+  if (!confirm("この調理工程を削除しますか？")) return;
+
+  currentDish.details.steps.splice(index, 1);
+  saveAndRender();
+}
+
+/* 工程写真の変更 */
+function replaceStepPhoto(index) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+
+  input.onchange = function() {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+      currentDish.details.steps[index].photo =
+        event.target.result;
+
+      saveAndRender();
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  input.click();
+}
+
+/* 工程写真の削除 */
+function deleteStepPhoto(index) {
+  if (!confirm("この工程の写真を削除しますか？")) return;
+
+  currentDish.details.steps[index].photo = "";
+
+  saveAndRender();
+}
+
+/* 完了チェックの編集 */
+function editCheck(index) {
+  const item = currentDish.details.checks[index];
+
+  const name = prompt("チェック項目", item.name);
+  if (name === null || !name.trim()) return;
+
+  item.name = name.trim();
+
+  saveAndRender();
+}
+
+/* 完了チェックの削除 */
+function removeCheck(index) {
+  if (!confirm("このチェック項目を削除しますか？")) return;
+
+  currentDish.details.checks.splice(index, 1);
+
+  saveAndRender();
 }
 
 // 初期表示

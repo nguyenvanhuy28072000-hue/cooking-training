@@ -74,14 +74,31 @@ function openDish(dishId) {
       </div>
     `).join("") || `<p class="empty">材料は未登録です。</p>`;
 
-  document.getElementById("steps").innerHTML =
-    (d.steps || []).map((item, index) => `
-      <div class="item">
-        <div class="step-number">STEP ${index + 1}</div>
-        <strong>${escapeHTML(item.title)}</strong>
-        <p>${escapeHTML(item.description)}</p>
+  
+document.getElementById("steps").innerHTML =
+  (d.steps || []).map((item, index) => `
+    <div class="item">
+
+      <div class="step-number">
+        STEP ${index + 1}
       </div>
-    `).join("") || `<p class="empty">工程は未登録です。</p>`;
+
+      <strong>${escapeHTML(item.title)}</strong>
+
+      <p>${escapeHTML(item.description)}</p>
+
+      ${item.photo ? `
+        <img
+          src="${item.photo}"
+          class="media"
+          alt="${escapeHTML(item.title)}"
+        >
+      ` : ""}
+
+    </div>
+  `).join("") ||
+  `<p class="empty">工程は未登録です。</p>`;
+
 
   // 現在の管理画面の一時メディアはここには表示されません。
   document.getElementById("mediaList").innerHTML =

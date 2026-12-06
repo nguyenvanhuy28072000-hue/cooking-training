@@ -11,6 +11,26 @@
   box-sizing: border-box;
 }
 
+.dish-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dish-item .dish {
+  flex: 1;
+  min-width: 0;
+}
+
+.dish-edit,
+.dish-delete {
+  padding: 9px;
+  background: #eee;
+  color: #333;
+  font-size: 12px;
+}
+
 body {
   margin: 0;
   font-family: Arial, "Noto Sans JP", sans-serif;

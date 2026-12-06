@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>調理マニュアル</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f5f5f5;
+  color: #222;
+  font-family: Arial, "Noto Sans JP", sans-serif;
+}
+
+header {
+  background: #202020;
+  color: white;
+  padding: 22px 18px;
+}
+
+header h1 { margin: 0; font-size: 23px; }
+header p { color: #ccc; margin: 6px 0 0; font-size: 13px; }
+
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px 15px 50px;
+}
+
+h2 { font-size: 21px; }
+
+.category {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 15px;
+}
+
+.category h2 { margin-top: 0; }
+
+.dish-button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #f1f1f1;
+  color: #222;
+  padding: 15px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 0;
+  font-size: 16px;
+}
+
+#detailPage {
+  display: none;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.back-button {
+  border: 0;
+  background: #eee;
+  padding: 11px 15px;
+  border-radius: 8px;
+}
+
+.section {
+  border-top: 1px solid #ddd;
+  padding: 17px 0;
+}
+
+.section h3 { font-size: 17px; }
+
+.item {
+  background: #f5f5f5;
+  padding: 13px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.step-number {
+  font-weight: bold;
+  color: #777;
+}
+
+.media {
+  width: 100%;
+  max-width: 500px;
+  display: block;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.empty {
+  color: #999;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #999;
+  font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>COOKING TRAINING</h1>
+  <p>スタッフ用 調理マニュアル</p>
+</header>
+
+<main>
+
+  <div id="homePage">
+    <h2>料理カテゴリー</h2>
+    <div id="categoryList"></div>
+  </div>
+
+  <div id="detailPage">
+    <button class="back-button" onclick="goHome()">
+      ← 料理一覧に戻る
+    </button>
+
+    <h2 id="dishName"></h2>
+
+    <div class="section">
+      <h3>① 材料・分量</h3>
+      <div id="materials"></div>
+    </div>
+
+    <div class="section">
+      <h3>② 調理工程</h3>
+      <div id="steps"></div>
+    </div>
+
+    <div class="section">
+      <h3>③ 動画・写真</h3>
+      <div id="mediaList"></div>
+    </div>
+
+    <div class="section">
+      <h3>④ 完了チェック</h3>
+      <div id="checks"></div>
+    </div>
+  </div>
+
+</main>
+
+<footer>COOKING TRAINING SYSTEM</footer>
+
+<script src="viewer.js"></script>
+
+</body>
+</html>

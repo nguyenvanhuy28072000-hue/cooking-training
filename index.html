@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>調理講習 | 鶏雑炊</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  background: #f4f4f2;
+  color: #292929;
+}
+header {
+  background: #292929;
+  color: white;
+  padding: 20px;
+}
+header small { color: #ccc; }
+header h1 { margin: 8px 0 0; font-size: 23px; }
+main { max-width: 760px; margin: auto; padding: 16px; }
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.hero {
+  background: #e8e3d9;
+  border-radius: 10px;
+  padding: 35px 15px;
+  text-align: center;
+  font-size: 50px;
+}
+.hero p { font-size: 14px; margin-bottom: 0; }
+h2 { font-size: 19px; margin-top: 0; }
+.muted { color: #777; font-size: 13px; }
+.progress-bg {
+  height: 9px;
+  background: #eee;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress {
+  height: 100%;
+  background: #b36c36;
+  width: 0%;
+  transition: .2s;
+}
+.step-number { color: #a45c2c; font-weight: bold; }
+.step-title { font-size: 22px; margin: 12px 0; }
+.step-description {
+  line-height: 1.8;
+  min-height: 85px;
+}
+.step-image {
+  background: #eeeae3;
+  border-radius: 10px;
+  padding: 35px 10px;
+  text-align: center;
+  font-size: 42px;
+  margin: 14px 0;
+}
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 18px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.primary { background: #a45c2c; color: white; }
+.secondary { background: #eee; color: #333; }
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.buttons button { flex: 1; }
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+.check input { width: 20px; height: 20px; }
+video { width: 100%; border-radius: 10px; background: #222; }
+input[type="text"], input[type="number"] {
+  padding: 10px;
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+}
+footer {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <small>COOKING TRAINING SYSTEM</small>
+  <h1>調理講習</h1>
+  <div>鶏雑炊 ｜ 調理マニュアル</div>
+</header>
+
+<main>
+
+  <section class="card">
+    <div class="hero">
+      🍲
+      <p>鶏雑炊 / TORI ZOSUI</p>
+    </div>
+    <h2 style="margin-top:18px">鶏雑炊の調理講習</h2>
+    <p class="muted">
+      調理工程を確認しながら、正しい作り方を習得しましょう。
+    </p>
+    <div class="progress-bg">
+      <div class="progress" id="progress"></div>
+    </div>
+    <p class="muted" id="progressText">習得チェック 0 / 5</p>
+  </section>
+
+  <section class="card">
+    <h2>① 材料・分量</h2>
+    <p class="muted">※以下は入力用の仮データです。店舗のレシピに変更してください。</p>
+    <div id="ingredients"></div>
+  </section>
+
+  <section class="card">
+    <h2>② 調理手順</h2>
+    <div class="step-number" id="stepNumber"></div>
+    <div class="step-title" id="stepTitle"></div>
+    <div class="step-image" id="stepImage">👨‍🍳</div>
+    <div class="step-description" id="stepDescription"></div>
+
+    <label class="check">
+      <input type="checkbox" id="stepCheck">
+      <span>この工程を確認しました</span>
+    </label>
+
+    <div class="buttons">
+      <button class="secondary" onclick="changeStep(-1)">戻る</button>
+      <button class="primary" onclick="changeStep(1)">次へ</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>③ 調理動画</h2>
+    <p class="muted">店舗で撮影した調理動画を登録できます。</p>
+    <input type="file" id="videoFile" accept="video/*">
+    <br><br>
+    <video id="videoPlayer" controls playsinline></video>
+    <p class="muted" id="videoMessage">
+      動画を選択すると、ここで再生できます。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>④ 完成チェック</h2>
+    <div id="finalChecks"></div>
+  </section>
+
+</main>
+
+<footer>
+  COOKING TRAINING SYSTEM
+</footer>
+
+<script>
+
+// 材料データ：店舗の実際のレシピに変更する
+const ingredients = [
+  ["鶏肉", "店舗レシピを入力"],
+  ["ご飯", "店舗レシピを入力"],
+  ["卵", "店舗レシピを入力"],
+  ["スープ", "店舗レシピを入力"],
+  ["薬味", "店舗レシピを入力"]
+];
+
+// 調理工程：仮の説明
+const steps = [
+  {
+    title: "調理器具・材料の準備",
+    image: "🔪",
+    description: "必要な材料と調理器具を準備します。材料の状態や分量を確認してください。"
+  },
+  {
+    title: "スープを加熱する",
+    image: "🍲",
+    description: "鍋に店舗指定のスープを入れ、指定された火加減で加熱します。"
+  },
+  {
+    title: "ご飯と具材を入れる",
+    image: "🍚",
+    description: "店舗のレシピに従って、ご飯と具材を入れます。煮込み時間を守りましょう。"
+  },
+  {
+    title: "卵を加えて仕上げる",
+    image: "🥚",
+    description: "指定の方法で卵を加え、火の通りを確認します。"
+  },
+  {
+    title: "盛り付け",
+    image: "🍲",
+    description: "器に盛り付け、指定の薬味を添えます。見た目と温度を確認してください。"
+  }
+];
+
+const finalItems = [
+  "味付けは店舗の基準どおりか",
+  "ご飯の状態は適切か",
+  "卵の火の通りは適切か",
+  "盛り付けは正しいか",
+  "提供時の温度は適切か"
+];
+
+let currentStep = 0;
+let checkedSteps = [];
+let checkedFinal = [];
+
+// 材料表示
+document.getElementById("ingredients").innerHTML =
+  ingredients.map(item =>
+    `<div class="check">
+      <span style="flex:1">${item[0]}</span>
+      <span class="muted">${item[1]}</span>
+    </div>`
+  ).join("");
+
+// 最終チェック表示
+document.getElementById("finalChecks").innerHTML =
+  finalItems.map((item, i) =>
+    `<label class="check">
+      <input type="checkbox" onchange="checkFinal(${i},this.checked)">
+      <span>${item}</span>
+    </label>`
+  ).join("");
+
+// 工程表示
+function showStep() {
+  const step = steps[currentStep];
+
+  document.getElementById("stepNumber").textContent =
+    `STEP ${currentStep + 1} / ${steps.length}`;
+
+  document.getElementById("stepTitle").textContent = step.title;
+  document.getElementById("stepImage").textContent = step.image;
+  document.getElementById("stepDescription").textContent =
+    step.description;
+
+  document.getElementById("stepCheck").checked =
+    checkedSteps[currentStep] || false;
+
+  updateProgress();
+}
+
+// 工程移動
+function changeStep(direction) {
+  checkedSteps[currentStep] =
+    document.getElementById("stepCheck").checked;
+
+  currentStep += direction;
+
+  if (currentStep < 0) currentStep = 0;
+  if (currentStep >= steps.length) currentStep = steps.length - 1;
+
+  showStep();
+}
+
+// チェック変更
+document.getElementById("stepCheck").addEventListener("change", function() {
+  checkedSteps[currentStep] = this.checked;
+  updateProgress();
+});
+
+// 完成チェック
+function checkFinal(index, checked) {
+  checkedFinal[index] = checked;
+  updateProgress();
+}
+
+// 進捗表示
+function updateProgress() {
+  const total = steps.length + finalItems.length;
+  const done =
+    checkedSteps.filter(Boolean).length +
+    checkedFinal.filter(Boolean).length;
+
+  document.getElementById("progress").style.width =
+    (done / total * 100) + "%";
+
+  document.getElementById("progressText").textContent =
+    `習得チェック ${done} / ${total}`;
+}
+
+// 動画読み込み
+let videoUrl = null;
+
+document.getElementById("videoFile").addEventListener("change", function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+
+  videoUrl = URL.createObjectURL(file);
+
+  const player = document.getElementById("videoPlayer");
+  player.src = videoUrl;
+
+  document.getElementById("videoMessage").textContent =
+    "動画を読み込みました。";
+});
+
+showStep();
+
+</script>
+</body>
+</html>

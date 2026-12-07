@@ -11,14 +11,11 @@ function escapeHTML(value) {
   }[char]));
 }
 
+let sharedCategories = [];
+let currentViewerDishId = null;
+
 function getData() {
-  try {
-    return JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-  } catch (error) {
-    return [];
-  }
+  return sharedCategories;
 }
 
 function renderHome() {
@@ -44,6 +41,7 @@ function renderHome() {
 }
 
 function openDish(dishId) {
+  currentViewerDishId = dishId;
   let selected = null;
 
   for (const category of getData()) {
@@ -120,4 +118,33 @@ function goHome() {
   document.getElementById("homePage").style.display = "block";
 }
 
-renderHome();
+
+const viewerManualRef = db
+  .collection("manuals")
+  .doc("cookingTraining");
+
+// Firestoreのリアルタイム監視
+viewerManualRef.onSnapshot(snapshot => {
+
+  if (!snapshot.exists) {
+    sharedCategories = [];
+  } else {
+    sharedCategories = snapshot.data().categories || [];
+  }
+
+  renderHome();
+
+  // 詳細画面を開いている場合も更新
+  if (
+    currentViewerDishId &&
+    document.getElementById("detailPage").style.display === "block"
+  ) {
+    openDish(currentViewerDishId);
+  }
+
+}, error => {
+  console.error(error);
+  document.getElementById("categoryList").textContent =
+    "マニュアルを読み込めませんでした。";
+});
+

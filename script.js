@@ -2,7 +2,11 @@ console.log("script.js 読み込み成功");
 console.log("Firebase db:", db);
 console.log("Firebase auth:", auth);
 
-let categories = initialData;
+let categories = [];
+
+const manualRef = db
+  .collection("manuals")
+  .doc("cookingTraining");
 
 const manualRef = db
   .collection("manuals")

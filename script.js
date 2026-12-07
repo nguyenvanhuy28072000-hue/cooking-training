@@ -752,8 +752,8 @@ auth.onAuthStateChanged(async user => {
 
   alert(
     "データを読み込めませんでした。\n" +
-    error.code + "\n" +
-    error.message
+    "エラーコード：" + (error.code || "不明") + "\n" +
+    "詳細：" + (error.message || error)
   );
 }
 

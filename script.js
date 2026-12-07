@@ -747,14 +747,10 @@ auth.onAuthStateChanged(async user => {
       homePage.style.display = "block";
       detailPage.style.display = "none";
 
-  } catch (error) {
+} catch (error) {
+  alert("確認：catchに入りました");
   console.error("Firestore読み込みエラー:", error);
-
-  alert(
-    "データを読み込めませんでした。\n" +
-    "エラーコード：" + (error.code || "不明") + "\n" +
-    "詳細：" + (error.message || error)
-  );
+  alert(JSON.stringify(error));
 }
 
   } else {

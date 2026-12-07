@@ -1,4 +1,6 @@
-
+console.log("script.js 読み込み成功");
+console.log("Firebase db:", db);
+console.log("Firebase auth:", auth);
 
 let categories = initialData;
 
@@ -23,21 +25,7 @@ function saveData() {
 }
 
 
-function loadData() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : initialData;
-  } catch (error) {
-    return initialData;
-  }
-}
 
-function saveData() {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(categories)
-  );
-}
 
 function createId() {
   return Date.now().toString() +

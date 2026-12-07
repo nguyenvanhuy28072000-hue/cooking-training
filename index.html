@@ -343,7 +343,32 @@ footer {
   border-radius: 8px;
   margin: 10px 0;
 }
+/* 並び替え用 */
+.saved-item {
+  touch-action: pan-y;
+  position: relative;
+}
 
+.saved-item.dragging {
+  opacity: 0.4;
+  border: 2px dashed #888;
+}
+
+.saved-item.drag-over {
+  border-top: 3px solid #2196F3;
+}
+
+.saved-item .drag-handle {
+  display: inline-block;
+  padding: 8px 12px;
+  margin-right: 8px;
+  background: #e5e5e5;
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: 18px;
+}
 </style>
 </head>
 

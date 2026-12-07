@@ -1,30 +1,27 @@
 
-const STORAGE_KEY = "cookingTrainingData";
 
-const initialData = [
-  {
-    id: "cat1",
-    name: "逸品",
-    dishes: []
-  },
-  {
-    id: "cat2",
-    name: "揚げ物",
-    dishes: []
-  },
-  {
-    id: "cat3",
-    name: "焼き物",
-    dishes: []
-  },
-  {
-    id: "cat4",
-    name: "ご飯・麺",
-    dishes: []
+let categories = initialData;
+
+const manualRef = db
+  .collection("manuals")
+  .doc("cookingTraining");
+
+// Firestoreに保存
+function saveData() {
+  if (!auth.currentUser) {
+    alert("管理者ログインが必要です。");
+    return;
   }
-];
 
-let categories = loadData();
+  manualRef.set({
+    categories: categories,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(error => {
+    console.error(error);
+    alert("保存に失敗しました。");
+  });
+}
+
 
 function loadData() {
   try {
@@ -709,5 +706,62 @@ function removeCheck(index) {
   saveAndRender();
 }
 
-// 初期表示
-renderCategories();
+
+
+function loginAdmin() {
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  auth.signInWithEmailAndPassword(email, password)
+    .catch(error => {
+      document.getElementById("loginError").textContent =
+        "ログインできませんでした。メールアドレスとパスワードを確認してください。";
+      console.error(error);
+    });
+}
+
+function logoutAdmin() {
+  auth.signOut();
+}
+
+// ログイン状態を確認
+auth.onAuthStateChanged(async user => {
+  const loginPage = document.getElementById("loginPage");
+  const homePage = document.getElementById("homePage");
+  const detailPage = document.getElementById("detailPage");
+
+  if (user) {
+    loginPage.style.display = "none";
+
+    try {
+      const snapshot = await manualRef.get();
+
+      if (snapshot.exists) {
+        categories = snapshot.data().categories || initialData;
+      } else {
+        categories = initialData;
+
+        await manualRef.set({
+          categories: categories,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      renderCategories();
+      homePage.style.display = "block";
+      detailPage.style.display = "none";
+
+    } catch (error) {
+      console.error(error);
+      alert("データを読み込めませんでした。");
+    }
+
+  } else {
+    loginPage.style.display = "block";
+    homePage.style.display = "none";
+    detailPage.style.display = "none";
+  }
+});

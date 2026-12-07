@@ -748,9 +748,14 @@ auth.onAuthStateChanged(async user => {
       detailPage.style.display = "none";
 
 } catch (error) {
-  alert("確認：catchに入りました");
-  console.error("Firestore読み込みエラー:", error);
-  alert(JSON.stringify(error));
+  console.log("エラーの種類:", error);
+  console.log("エラーコード:", error.code);
+  console.log("エラー内容:", error.message);
+
+  alert(
+    "コード：" + error.code +
+    "\n内容：" + error.message
+  );
 }
 
   } else {

@@ -268,8 +268,10 @@ function renderDetails() {
 
   // 材料
   document.getElementById("materialList").innerHTML =
-    d.materials.map((item, index) => `
-      <div class="saved-item">
+    (d.materials || []).map((item, index) => `
+      <div class="saved-item" data-index="${index}">
+        <span class="drag-handle">☰</span>
+
         <strong>${escapeHTML(item.name)}</strong>
         ：${escapeHTML(item.amount)}
 
@@ -280,10 +282,17 @@ function renderDetails() {
       </div>
     `).join("");
 
+  enableReordering(
+    document.getElementById("materialList"),
+    d.materials
+  );
+
   // 調理工程
   document.getElementById("stepList").innerHTML =
-    d.steps.map((item, index) => `
-      <div class="saved-item">
+    (d.steps || []).map((item, index) => `
+      <div class="saved-item" data-index="${index}">
+        <span class="drag-handle">☰</span>
+
         <strong>${index + 1}. ${escapeHTML(item.title)}</strong>
 
         <p>${escapeHTML(item.description)}</p>
@@ -301,10 +310,17 @@ function renderDetails() {
       </div>
     `).join("");
 
+  enableReordering(
+    document.getElementById("stepList"),
+    d.steps
+  );
+
   // 完了チェック
   document.getElementById("checkList").innerHTML =
-    d.checks.map((item, index) => `
-      <div class="saved-item">
+    (d.checks || []).map((item, index) => `
+      <div class="saved-item" data-index="${index}">
+        <span class="drag-handle">☰</span>
+
         <label>
           <input type="checkbox"
             ${item.done ? "checked" : ""}
@@ -319,9 +335,13 @@ function renderDetails() {
       </div>
     `).join("");
 
+  enableReordering(
+    document.getElementById("checkList"),
+    d.checks
+  );
+
   renderMedia();
 }
-
 
 // 材料追加
 function addMaterial() {
@@ -411,6 +431,13 @@ function renderMedia() {
   media.forEach((item, index) => {
     const box = document.createElement("div");
     box.className = "saved-item";
+    box.dataset.index = index;
+
+    // 並び替え用のマーク
+    const handle = document.createElement("span");
+    handle.className = "drag-handle";
+    handle.textContent = "☰";
+    box.appendChild(handle);
 
     const name = document.createElement("p");
     name.textContent = item.name;
@@ -442,6 +469,101 @@ function renderMedia() {
     box.appendChild(deleteButton);
 
     container.appendChild(box);
+  });
+
+  enableReordering(container, media);
+}
+
+// ドラッグによる並び替え
+function enableReordering(container, array) {
+
+  if (!container || !array) return;
+
+  const items = container.querySelectorAll(".saved-item");
+
+  items.forEach(item => {
+
+    const handle = item.querySelector(".drag-handle");
+    if (!handle) return;
+
+    let timer = null;
+    let dragging = false;
+
+    // 長押し開始
+    handle.addEventListener("pointerdown", function(e) {
+
+      if (e.button !== undefined && e.button !== 0) return;
+
+      timer = setTimeout(() => {
+        dragging = true;
+        item.classList.add("dragging");
+      }, 400);
+
+    });
+
+    // 移動
+    handle.addEventListener("pointermove", function(e) {
+
+      if (!dragging) return;
+
+      e.preventDefault();
+
+      const target = document.elementFromPoint(
+        e.clientX,
+        e.clientY
+      );
+
+      if (!target) return;
+
+      const targetItem = target.closest(".saved-item");
+
+      if (
+        !targetItem ||
+        targetItem === item ||
+        targetItem.parentElement !== container
+      ) return;
+
+      const rect = targetItem.getBoundingClientRect();
+      const middle = rect.top + rect.height / 2;
+
+      if (e.clientY < middle) {
+        container.insertBefore(item, targetItem);
+      } else {
+        container.insertBefore(item, targetItem.nextSibling);
+      }
+
+    });
+
+    // 長押し終了・保存
+    function finishDrag() {
+
+      clearTimeout(timer);
+
+      if (!dragging) return;
+
+      dragging = false;
+      item.classList.remove("dragging");
+
+      // 画面上の順番を配列に反映
+      const newArray = Array.from(
+        container.querySelectorAll(".saved-item")
+      ).map(element => {
+        return array[Number(element.dataset.index)];
+      });
+
+      array.splice(0, array.length, ...newArray);
+
+      // Firestoreに保存
+      saveData();
+
+      // 表示を更新
+      renderDetails();
+    }
+
+    handle.addEventListener("pointerup", finishDrag);
+    handle.addEventListener("pointercancel", finishDrag);
+    handle.addEventListener("lostpointercapture", finishDrag);
+
   });
 }
 

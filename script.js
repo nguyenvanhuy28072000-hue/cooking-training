@@ -1,14 +1,17 @@
+// Firebase接続確認
+const db = window.db;
+const auth = window.auth;
+
 console.log("script.js 読み込み成功");
 console.log("Firebase db:", db);
 console.log("Firebase auth:", auth);
 
+// カテゴリーデータ
 let categories = [];
-const db = window.db;
-const auth = window.auth;
+
 const manualRef = db
   .collection("manuals")
   .doc("cookingTraining");
-
 
 // Firestoreに保存
 function saveData() {

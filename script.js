@@ -475,6 +475,8 @@ function renderMedia() {
 }
 
 // ドラッグによる並び替え
+
+// ドラッグによる並び替え
 function enableReordering(container, array) {
 
   if (!container || !array) return;
@@ -488,37 +490,13 @@ function enableReordering(container, array) {
 
     let timer = null;
     let dragging = false;
-    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
 
-    handle.addEventListener("pointerdown", function(e) {
+    // 並び替え処理
+    function moveItem(x, y) {
 
-      if (e.button !== undefined && e.button !== 0) return;
-
-      pointerId = e.pointerId;
-
-      // 指がマークから離れても操作を継続
-      try {
-        handle.setPointerCapture(pointerId);
-      } catch (error) {}
-
-      timer = setTimeout(() => {
-        dragging = true;
-        item.classList.add("dragging");
-      }, 400);
-
-    });
-
-    handle.addEventListener("pointermove", function(e) {
-
-      if (!dragging) return;
-
-      e.preventDefault();
-
-      const target = document.elementFromPoint(
-        e.clientX,
-        e.clientY
-      );
-
+      const target = document.elementFromPoint(x, y);
       if (!target) return;
 
       const targetItem = target.closest(".saved-item");
@@ -531,14 +509,14 @@ function enableReordering(container, array) {
 
       const rect = targetItem.getBoundingClientRect();
 
-      if (e.clientY < rect.top + rect.height / 2) {
+      if (y < rect.top + rect.height / 2) {
         container.insertBefore(item, targetItem);
       } else {
         container.insertBefore(item, targetItem.nextSibling);
       }
+    }
 
-    });
-
+    // ドラッグ終了・保存
     function finishDrag() {
 
       clearTimeout(timer);
@@ -560,11 +538,85 @@ function enableReordering(container, array) {
       renderDetails();
     }
 
-    handle.addEventListener("pointerup", finishDrag);
-    handle.addEventListener("pointercancel", finishDrag);
+    // 長押し開始
+    function startDrag(x, y) {
+
+      startX = x;
+      startY = y;
+
+      timer = setTimeout(() => {
+        dragging = true;
+        item.classList.add("dragging");
+      }, 400);
+    }
+
+    // スマホ・iPad用
+    handle.addEventListener("touchstart", function(e) {
+
+      const touch = e.touches[0];
+
+      startDrag(touch.clientX, touch.clientY);
+
+    }, { passive: true });
+
+    handle.addEventListener("touchmove", function(e) {
+
+      const touch = e.touches[0];
+
+      if (!dragging) {
+
+        const distance = Math.abs(touch.clientY - startY);
+
+        if (distance > 10) {
+          clearTimeout(timer);
+        }
+
+        return;
+      }
+
+      e.preventDefault();
+
+      moveItem(touch.clientX, touch.clientY);
+
+    }, { passive: false });
+
+    handle.addEventListener("touchend", finishDrag);
+    handle.addEventListener("touchcancel", finishDrag);
+
+    // パソコン用
+    handle.addEventListener("mousedown", function(e) {
+
+      if (e.button !== 0) return;
+
+      startDrag(e.clientX, e.clientY);
+
+    });
+
+    document.addEventListener("mousemove", function(e) {
+
+      if (!dragging) {
+
+        if (
+          Math.abs(e.clientY - startY) > 10 ||
+          Math.abs(e.clientX - startX) > 10
+        ) {
+          clearTimeout(timer);
+        }
+
+        return;
+      }
+
+      e.preventDefault();
+
+      moveItem(e.clientX, e.clientY);
+
+    });
+
+    document.addEventListener("mouseup", finishDrag);
 
   });
 }
+
 
 /* 写真・動画の追加 */
 function addMedia(input) {

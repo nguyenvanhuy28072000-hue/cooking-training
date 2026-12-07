@@ -19,7 +19,7 @@ function saveData() {
     alert("管理者ログインが必要です。");
     return;
   }
-
+ 
   manualRef.set({
     categories: categories,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()

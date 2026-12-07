@@ -3,14 +3,12 @@ console.log("Firebase db:", db);
 console.log("Firebase auth:", auth);
 
 let categories = [];
-
+const db = window.db;
+const auth = window.auth;
 const manualRef = db
   .collection("manuals")
   .doc("cookingTraining");
 
-const manualRef = db
-  .collection("manuals")
-  .doc("cookingTraining");
 
 // Firestoreに保存
 function saveData() {

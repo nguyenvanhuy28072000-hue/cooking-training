@@ -488,11 +488,18 @@ function enableReordering(container, array) {
 
     let timer = null;
     let dragging = false;
+    let pointerId = null;
 
-    // 長押し開始
     handle.addEventListener("pointerdown", function(e) {
 
       if (e.button !== undefined && e.button !== 0) return;
+
+      pointerId = e.pointerId;
+
+      // 指がマークから離れても操作を継続
+      try {
+        handle.setPointerCapture(pointerId);
+      } catch (error) {}
 
       timer = setTimeout(() => {
         dragging = true;
@@ -501,7 +508,6 @@ function enableReordering(container, array) {
 
     });
 
-    // 移動
     handle.addEventListener("pointermove", function(e) {
 
       if (!dragging) return;
@@ -524,9 +530,8 @@ function enableReordering(container, array) {
       ) return;
 
       const rect = targetItem.getBoundingClientRect();
-      const middle = rect.top + rect.height / 2;
 
-      if (e.clientY < middle) {
+      if (e.clientY < rect.top + rect.height / 2) {
         container.insertBefore(item, targetItem);
       } else {
         container.insertBefore(item, targetItem.nextSibling);
@@ -534,7 +539,6 @@ function enableReordering(container, array) {
 
     });
 
-    // 長押し終了・保存
     function finishDrag() {
 
       clearTimeout(timer);
@@ -544,7 +548,6 @@ function enableReordering(container, array) {
       dragging = false;
       item.classList.remove("dragging");
 
-      // 画面上の順番を配列に反映
       const newArray = Array.from(
         container.querySelectorAll(".saved-item")
       ).map(element => {
@@ -553,16 +556,12 @@ function enableReordering(container, array) {
 
       array.splice(0, array.length, ...newArray);
 
-      // Firestoreに保存
       saveData();
-
-      // 表示を更新
       renderDetails();
     }
 
     handle.addEventListener("pointerup", finishDrag);
     handle.addEventListener("pointercancel", finishDrag);
-    handle.addEventListener("lostpointercapture", finishDrag);
 
   });
 }

@@ -733,9 +733,9 @@ auth.onAuthStateChanged(async user => {
       const snapshot = await manualRef.get();
 
       if (snapshot.exists) {
-        categories = snapshot.data().categories || initialData;
+        categories = snapshot.data().categories || [];
       } else {
-        categories = initialData;
+        categories = [];
 
         await manualRef.set({
           categories: categories,

@@ -345,8 +345,16 @@ footer {
 }
 /* 並び替え用 */
 .saved-item {
-  touch-action: pan-y;
+  touch-action: auto;
   position: relative;
+}
+
+.drag-handle {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .saved-item.dragging {

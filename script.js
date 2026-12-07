@@ -729,34 +729,44 @@ auth.onAuthStateChanged(async user => {
   if (user) {
     loginPage.style.display = "none";
 
+        let errorStage = "Firestore読み込み";
+
     try {
       const snapshot = await manualRef.get();
 
+      console.log("読み込み成功:", snapshot.exists);
+
       if (snapshot.exists) {
         categories = snapshot.data().categories || [];
+
       } else {
+        errorStage = "初回データ保存";
+
+        console.log("ログイン中のUID:", user.uid);
+
         categories = [];
 
         await manualRef.set({
           categories: categories,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+
+        console.log("初回保存成功");
       }
 
       renderCategories();
       homePage.style.display = "block";
       detailPage.style.display = "none";
 
-} catch (error) {
-  console.log("エラーの種類:", error);
-  console.log("エラーコード:", error.code);
-  console.log("エラー内容:", error.message);
+    } catch (error) {
+      alert(
+        "失敗した処理：" + errorStage +
+        "\nコード：" + error.code +
+        "\n内容：" + error.message
+      );
 
-  alert(
-    "コード：" + error.code +
-    "\n内容：" + error.message
-  );
-}
+      console.error(error);
+    }
 
   } else {
     loginPage.style.display = "block";

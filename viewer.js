@@ -13,7 +13,7 @@ const findFolder = id => data.folders.find(f=>f.id===id);
 function button(label,fn,cls='small-button'){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b;}
 function pathName(){let f=findFolder(folderId), names=[], seen=new Set();while(f&&!seen.has(f.id)){seen.add(f.id);names.unshift(f.name);f=findFolder(f.parentId);}return ['料理カテゴリー',...names].join(' / ');}
 function navigate(id){folderId=id;renderHome();}
-function navigation(container){container.replaceChildren();if(folderId!==null&&!findFolder(folderId))folderId=null;const h=document.createElement('h3');h.textContent=pathName();container.append(h);if(folderId!==null)container.append(button('← 上のフォルダ',()=>navigate(findFolder(folderId)?.parentId??null)));}
+function navigation(container){container.replaceChildren();if(folderId!==null&&!findFolder(folderId))folderId=null;if(folderId!==null){const h=document.createElement('h3');h.textContent=pathName();container.append(h);}if(folderId!==null)container.append(button('← 上のフォルダ',()=>navigate(findFolder(folderId)?.parentId??null)));}
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -25,7 +25,7 @@ function escapeHTML(value) {
 }
 
 let currentViewerDishId=null;
-function renderHome(){const c=document.getElementById('categoryList');navigation(c);for(const f of children())c.append(button('📁 '+f.name,()=>navigate(f.id),'dish-button'));for(const l of links()){const d=findDish(l.dishId);if(d)c.append(button(d.name,()=>openDish(d.id),'dish-button'));}}
+function renderHome(){renderHomeSearch();const c=document.getElementById('categoryList');navigation(c);for(const f of children())c.append(button('📁 '+f.name,()=>navigate(f.id),'dish-button'));for(const l of links()){const d=findDish(l.dishId);if(d)c.append(button(d.name,()=>openDish(d.id),'dish-button'));}}
 function openDish(dishId){currentViewerDishId=dishId;const selected=findDish(dishId);if(!selected){goHome();return;}
   const d = selected.details || {
     materials: [],
@@ -89,5 +89,25 @@ function goHome() {
   document.getElementById("homePage").style.display = "block";
 }
 
+
+
+const homeDishSearch = document.getElementById('homeDishSearch');
+const homeSearchResults = document.getElementById('homeSearchResults');
+function renderHomeSearch(){
+  const root = folderId === null ;
+  document.getElementById('homeSearch').hidden = !root;
+  homeSearchResults.replaceChildren();
+  if(!root)return;
+  const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase('ja');
+  const q = normalize(homeDishSearch.value).trim();
+  if(!q)return;
+  const matches = sorted(data.dishes).filter(d=>data.folderDishLinks.some(l=>l.dishId===d.id && findFolder(l.folderId))).filter(d=>normalize(d.name).includes(q));
+  const status = document.createElement('p');
+  status.textContent = matches.length ? matches.length+'件の料理' : '該当する料理がありません。';
+  homeSearchResults.append(status);
+  for(const d of matches)homeSearchResults.append(button(d.name,()=>openDish(d.id),'dish-button'));
+}
+homeDishSearch.addEventListener('input',renderHomeSearch);
+document.getElementById('clearHomeSearch').addEventListener('click',()=>{homeDishSearch.value='';renderHomeSearch();homeDishSearch.focus();});
 
 const loaded=new Set();for(const k of Object.keys(refs))refs[k].onSnapshot(s=>{data[k]=rows(s);loaded.add(k);if(loaded.size===3){renderHome();if(currentViewerDishId&&document.getElementById('detailPage').style.display==='block')openDish(currentViewerDishId);}},e=>{console.error(e);document.getElementById('categoryList').textContent='読み込みに失敗しました。';});

@@ -138,6 +138,17 @@ input,textarea { font-family:inherit; accent-color:var(--green); }
 .item input[type=checkbox] { width:22px; height:22px; vertical-align:middle; margin-right:8px; }
 @media(max-width:480px) { #detailPage { padding:14px; } }
 
+
+.home-search { margin: 12px 0 18px; padding: 14px; background: #fff; border: 1px solid #c6dbcb; border-radius: 12px; }
+.home-search label { display:block; font-weight:bold; color:#245c45; margin-bottom:8px; }
+.home-search-line { display:flex; gap:8px; align-items:center; }
+.home-search-line input { flex:1; min-width:0; width:100%; margin:0; padding:12px; font-size:16px; border:1px solid #a9c5b1; border-radius:8px; }
+.home-search-line button { width:auto; margin:0; min-height:44px; }
+.home-search-results { display:grid; gap:8px; margin-top:10px; }
+.home-search-results:empty { display:none; }
+.home-search-results button { width:100%; text-align:left; margin:0; min-height:44px; }
+.home-search-results p { margin:4px 0; color:#43574b; }
+
 </style>
 </head>
 
@@ -152,6 +163,11 @@ input,textarea { font-family:inherit; accent-color:var(--green); }
 
   <div id="homePage">
     <h2>料理カテゴリー</h2>
+    <section id="homeSearch" class="home-search">
+      <label for="homeDishSearch">料理検索</label>
+      <div class="home-search-line"><input id="homeDishSearch" type="search" placeholder="料理名を入力して検索..." autocomplete="off"><button type="button" id="clearHomeSearch">クリア</button></div>
+      <div id="homeSearchResults" class="home-search-results" aria-live="polite"></div>
+    </section>
     <div id="categoryList"></div>
   </div>
 

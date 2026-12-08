@@ -14,7 +14,7 @@ const findFolder = id => data.folders.find(f=>f.id===id);
 function button(label,fn,cls='small-button'){const b=document.createElement('button');b.textContent=label;b.className=cls;if(/削除|^外す$/.test(label))b.classList.add('action-delete');else if(/編集|変更/.test(label))b.classList.add('action-edit');else if(/新しい料理を作成/.test(label))b.classList.add('action-add');if(label==='すべての料理')b.classList.add('library-button');b.onclick=fn;return b;}
 function pathName(){let f=findFolder(folderId), names=[], seen=new Set();while(f&&!seen.has(f.id)){seen.add(f.id);names.unshift(f.name);f=findFolder(f.parentId);}return ['料理カテゴリー',...names].join(' / ');}
 function navigate(id){folderId=id;renderHome();}
-function navigation(container){container.replaceChildren();if(folderId!==null&&!findFolder(folderId))folderId=null;const h=document.createElement('h3');h.textContent=pathName();container.append(h);if(folderId!==null)container.append(button('← 上のフォルダ',()=>navigate(findFolder(folderId)?.parentId??null)));}
+function navigation(container){container.replaceChildren();if(folderId!==null&&!findFolder(folderId))folderId=null;if(folderId!==null){const h=document.createElement('h3');h.textContent=pathName();container.append(h);}if(folderId!==null)container.append(button('← 上のフォルダ',()=>navigate(findFolder(folderId)?.parentId??null)));}
 
 let currentDish=null, currentMediaUrls=[], ready=false, busy=false, stops=[], pending=Promise.resolve();
 function report(e){console.error(e);alert('操作に失敗しました: '+e.message);}
@@ -48,7 +48,7 @@ function orderButtons(row, items, index, key) {
 }
 function folderPath(id){const names=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const f=findFolder(id);if(!f)break;names.unshift(f.name);id=f.parentId;}return names.join(' / ');}
 function deleteDishBody(d){run(async()=>{await pending;const snap=await refs.folderDishLinks.where('dishId','==',d.id).get({source:'server'});const names=snap.docs.map(x=>folderPath(x.data().folderId)||x.data().folderId);if(!confirm('「'+d.name+'」を完全削除します。材料・工程・写真・チェックも消えます。\n登録先：'+(names.join('、')||'なし')))return;if(prompt('確認のため料理名を入力してください。')!==d.name)return;if(snap.size+1>500)throw Error('登録先が多すぎます。');const batch=db.batch();snap.docs.forEach(x=>batch.delete(x.ref));batch.delete(refs.dishes.doc(d.id));await batch.commit();});}
-function renderHome(){const c=document.getElementById('categoryList');navigation(c);if(allMode){c.replaceChildren();c.append(button('← カテゴリー一覧',()=>{allMode=false;folderId=null;renderHome();}));const h=document.createElement('h3');h.textContent='すべての料理';c.append(h);const items=allDishes();items.forEach((d,i)=>{const r=document.createElement('div');r.className='dish-item';r.append(button(d.name,()=>openDish(d.id),'dish'),button('名前編集',()=>renameDish(d)),button('完全削除',()=>deleteDishBody(d)));orderButtons(r,items,i,'dishes');c.append(r);});return;}if(folderId===null)c.append(button('すべての料理',()=>{allMode=true;renderHome();},'add-dish'));const fs=children();fs.forEach((f,i)=>{const r=document.createElement('section');r.className='category';r.append(button('📁 '+f.name,()=>navigate(f.id),'dish'),button('編集',()=>editFolder(f)),button('削除',()=>deleteFolder(f)));orderButtons(r,fs,i,'folders');c.append(r);});if(folderId===null)return;const ls=links();ls.forEach((l,i)=>{const d=findDish(l.dishId);if(!d)return;const r=document.createElement('div');r.className='dish-item';r.append(button(d.name,()=>openDish(d.id),'dish'),button('名前編集',()=>renameDish(d)),button('外す',()=>unlink(l)));orderButtons(r,ls,i,'folderDishLinks');c.append(r);});c.append(button('＋ 料理を追加',showSearch,'add-dish'));}
+function renderHome(){renderHomeSearch();const c=document.getElementById('categoryList');navigation(c);if(allMode){c.replaceChildren();c.append(button('← カテゴリー一覧',()=>{allMode=false;folderId=null;renderHome();}));const h=document.createElement('h3');h.textContent='すべての料理';c.append(h);const items=allDishes();items.forEach((d,i)=>{const r=document.createElement('div');r.className='dish-item';r.append(button(d.name,()=>openDish(d.id),'dish'),button('名前編集',()=>renameDish(d)),button('完全削除',()=>deleteDishBody(d)));orderButtons(r,items,i,'dishes');c.append(r);});return;}if(folderId===null)c.append(button('すべての料理',()=>{allMode=true;renderHome();},'add-dish'));const fs=children();fs.forEach((f,i)=>{const r=document.createElement('section');r.className='category';r.append(button('📁 '+f.name,()=>navigate(f.id),'dish'),button('編集',()=>editFolder(f)),button('削除',()=>deleteFolder(f)));orderButtons(r,fs,i,'folders');c.append(r);});if(folderId===null)return;const ls=links();ls.forEach((l,i)=>{const d=findDish(l.dishId);if(!d)return;const r=document.createElement('div');r.className='dish-item';r.append(button(d.name,()=>openDish(d.id),'dish'),button('名前編集',()=>renameDish(d)),button('外す',()=>unlink(l)));orderButtons(r,ls,i,'folderDishLinks');c.append(r);});c.append(button('＋ 料理を追加',showSearch,'add-dish'));}
 function renderCategories(){renderHome();}
 function addCategory(){if(allMode)return alert("カテゴリー一覧に戻ってください。");run(async()=>{const name=prompt('フォルダ名');if(!name?.trim())return;await refs.folders.add({name:name.trim(),parentId:folderId,sortOrder:Date.now(),createdAt:stamp(),updatedAt:stamp()});});}
 function editFolder(f){run(async()=>{const name=prompt('フォルダ名',f.name);if(name?.trim())await refs.folders.doc(f.id).update({name:name.trim(),updatedAt:stamp()});});}
@@ -415,5 +415,25 @@ function logoutAdmin() {
 }
 
 
-auth.onAuthStateChanged(async user=>{stops.forEach(f=>f());stops=[];ready=false;currentDish=null;folderId=null;document.getElementById('homePage').style.display='none';document.getElementById('detailPage').style.display='none';document.getElementById('loginPage').style.display=user?'none':'block';if(!user)return;try{const m=await base.collection('migration').doc('v1').get();if(!m.exists)throw Error('移行記録がありません');if(auth.currentUser?.uid!==user.uid)return;const loaded=new Set();for(const k of Object.keys(refs))stops.push(refs[k].onSnapshot(s=>{data[k]=rows(s);loaded.add(k);if(loaded.size===3){ready=true;if(!currentDish)document.getElementById('homePage').style.display='block';renderHome();}},e=>{ready=false;report(e);}));}catch(e){report(e);document.getElementById('loginPage').style.display='block';}});
+
+const homeDishSearch = document.getElementById('homeDishSearch');
+const homeSearchResults = document.getElementById('homeSearchResults');
+function renderHomeSearch(){
+  const root = folderId === null && !allMode;
+  document.getElementById('homeSearch').hidden = !root;
+  homeSearchResults.replaceChildren();
+  if(!root)return;
+  const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase('ja');
+  const q = normalize(homeDishSearch.value).trim();
+  if(!q)return;
+  const matches = sorted(data.dishes).filter(d=>normalize(d.name).includes(q));
+  const status = document.createElement('p');
+  status.textContent = matches.length ? matches.length+'件の料理' : '該当する料理がありません。';
+  homeSearchResults.append(status);
+  for(const d of matches)homeSearchResults.append(button(d.name,()=>openDish(d.id),'dish'));
+}
+homeDishSearch.addEventListener('input',renderHomeSearch);
+document.getElementById('clearHomeSearch').addEventListener('click',()=>{homeDishSearch.value='';renderHomeSearch();homeDishSearch.focus();});
+
+auth.onAuthStateChanged(async user=>{stops.forEach(f=>f());stops=[];ready=false;currentDish=null;folderId=null;allMode=false;homeDishSearch.value='';homeSearchResults.replaceChildren();document.getElementById('homePage').style.display='none';document.getElementById('detailPage').style.display='none';document.getElementById('loginPage').style.display=user?'none':'block';if(!user)return;try{const m=await base.collection('migration').doc('v1').get();if(!m.exists)throw Error('移行記録がありません');if(auth.currentUser?.uid!==user.uid)return;const loaded=new Set();for(const k of Object.keys(refs))stops.push(refs[k].onSnapshot(s=>{data[k]=rows(s);loaded.add(k);if(loaded.size===3){ready=true;if(!currentDish)document.getElementById('homePage').style.display='block';renderHome();}},e=>{ready=false;report(e);}));}catch(e){report(e);document.getElementById('loginPage').style.display='block';}});
 async function downloadFirestoreBackup(){try{await pending;const entries=await Promise.all(Object.keys(refs).map(async k=>[k,rows(await refs[k].get({source:'server'}))]));const blob=new Blob([JSON.stringify({backupDate:new Date().toISOString(),data:Object.fromEntries(entries)},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cookingTraining-v2-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){report(e);}}

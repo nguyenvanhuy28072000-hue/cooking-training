@@ -21,7 +21,31 @@ function report(e){console.error(e);alert('操作に失敗しました: '+e.mess
 async function run(fn){if(!ready||busy||!auth.currentUser)return;busy=true;try{await fn();}catch(e){report(e);}finally{busy=false;}}
 let allMode=false;
 const allDishes=()=>sorted(data.dishes);
-function orderButtons(row,items,index,key){for(const delta of [-1,1]){const b=button(delta<0?'↑':'↓',()=>run(async()=>{const other=index+delta;if(other<0||other>=items.length)return;const next=[...items];[next[index],next[other]]=[next[other],next[index]];if(next.length>500)throw Error('500件を超える並び替えは未対応です。');const batch=db.batch();next.forEach((x,i)=>batch.update(refs[key].doc(x.id),{sortOrder:i}));await batch.commit();}));b.disabled=index+delta<0||index+delta>=items.length;row.append(b);}}
+// 共通の並び替えボタン
+function moveItem(items, from, to) {
+  items.splice(to, 0, items.splice(from, 1)[0]);
+}
+function makeOrderControls(index, length, onMove) {
+  const group = document.createElement('div');
+  group.className = 'order-controls';
+  for (const [label, target] of [['⤒ 先頭',0],['↑',index-1],['↓',index+1],['⤓ 末尾',length-1]]) {
+    const b = button(label, () => onMove(target));
+    b.disabled = target === index || target < 0 || target >= length;
+    b.setAttribute('aria-label', {'↑':'上へ移動','↓':'下へ移動','⤒ 先頭':'先頭へ移動','⤓ 末尾':'末尾へ移動'}[label]);
+    group.append(b);
+  }
+  return group;
+}
+function orderButtons(row, items, index, key) {
+  row.append(makeOrderControls(index, items.length, target => run(async () => {
+    const next = [...items];
+    moveItem(next, index, target);
+    if (next.length > 500) throw Error('500件を超える並び替えは未対応です。');
+    const batch = db.batch();
+    next.forEach((x,i) => batch.update(refs[key].doc(x.id), {sortOrder:i}));
+    await batch.commit();
+  })));
+}
 function folderPath(id){const names=[],seen=new Set();while(id&&!seen.has(id)){seen.add(id);const f=findFolder(id);if(!f)break;names.unshift(f.name);id=f.parentId;}return names.join(' / ');}
 function deleteDishBody(d){run(async()=>{await pending;const snap=await refs.folderDishLinks.where('dishId','==',d.id).get({source:'server'});const names=snap.docs.map(x=>folderPath(x.data().folderId)||x.data().folderId);if(!confirm('「'+d.name+'」を完全削除します。材料・工程・写真・チェックも消えます。\n登録先：'+(names.join('、')||'なし')))return;if(prompt('確認のため料理名を入力してください。')!==d.name)return;if(snap.size+1>500)throw Error('登録先が多すぎます。');const batch=db.batch();snap.docs.forEach(x=>batch.delete(x.ref));batch.delete(refs.dishes.doc(d.id));await batch.commit();});}
 function renderHome(){const c=document.getElementById('categoryList');navigation(c);if(allMode){c.replaceChildren();c.append(button('← カテゴリー一覧',()=>{allMode=false;folderId=null;renderHome();}));const h=document.createElement('h3');h.textContent='すべての料理';c.append(h);const items=allDishes();items.forEach((d,i)=>{const r=document.createElement('div');r.className='dish-item';r.append(button(d.name,()=>openDish(d.id),'dish'),button('名前編集',()=>renameDish(d)),button('完全削除',()=>deleteDishBody(d)));orderButtons(r,items,i,'dishes');c.append(r);});return;}if(folderId===null)c.append(button('すべての料理',()=>{allMode=true;renderHome();},'add-dish'));const fs=children();fs.forEach((f,i)=>{const r=document.createElement('section');r.className='category';r.append(button('📁 '+f.name,()=>navigate(f.id),'dish'),button('編集',()=>editFolder(f)),button('削除',()=>deleteFolder(f)));orderButtons(r,fs,i,'folders');c.append(r);});if(folderId===null)return;const ls=links();ls.forEach((l,i)=>{const d=findDish(l.dishId);if(!d)return;const r=document.createElement('div');r.className='dish-item';r.append(button(d.name,()=>openDish(d.id),'dish'),button('名前編集',()=>renameDish(d)),button('外す',()=>unlink(l)));orderButtons(r,ls,i,'folderDishLinks');c.append(r);});c.append(button('＋ 料理を追加',showSearch,'add-dish'));}
@@ -57,7 +81,6 @@ function renderDetails() {
   document.getElementById("materialList").innerHTML =
     (d.materials || []).map((item, index) => `
       <div class="saved-item" data-index="${index}">
-        <span class="drag-handle">☰</span>
 
         <strong>${escapeHTML(item.name)}</strong>
         ：${escapeHTML(item.amount)}
@@ -78,7 +101,6 @@ function renderDetails() {
   document.getElementById("stepList").innerHTML =
     (d.steps || []).map((item, index) => `
       <div class="saved-item" data-index="${index}">
-        <span class="drag-handle">☰</span>
 
         <strong>${index + 1}. ${escapeHTML(item.title)}</strong>
 
@@ -106,7 +128,6 @@ function renderDetails() {
   document.getElementById("checkList").innerHTML =
     (d.checks || []).map((item, index) => `
       <div class="saved-item" data-index="${index}">
-        <span class="drag-handle">☰</span>
 
         <label>
           <input type="checkbox"
@@ -220,12 +241,6 @@ function renderMedia() {
     box.className = "saved-item";
     box.dataset.index = index;
 
-    // 並び替え用のマーク
-    const handle = document.createElement("span");
-    handle.className = "drag-handle";
-    handle.textContent = "☰";
-    box.appendChild(handle);
-
     const name = document.createElement("p");
     name.textContent = item.name;
     box.appendChild(name);
@@ -261,10 +276,16 @@ function renderMedia() {
   enableReordering(container, media);
 }
 
-// ドラッグによる並び替え
-
-// ドラッグによる並び替え
-function enableReordering(container,array){for(const item of container.querySelectorAll('.saved-item')){const index=Number(item.dataset.index);const handle=item.querySelector('.drag-handle');if(!handle)continue;for(const delta of [-1,1]){const b=button(delta<0?'↑':'↓',()=>{const j=index+delta;if(j<0||j>=array.length)return;[array[index],array[j]]=[array[j],array[index]];saveAndRender();});b.disabled=index+delta<0||index+delta>=array.length;handle.after(b);}let active=false;handle.onpointerdown=e=>{if(e.button!==0)return;active=true;handle.setPointerCapture(e.pointerId);item.classList.add('dragging');};handle.onpointermove=e=>{if(!active)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.saved-item');if(t&&t!==item&&t.parentElement===container){const r=t.getBoundingClientRect();container.insertBefore(item,e.clientY<r.top+r.height/2?t:t.nextSibling);}};handle.onpointerup=()=>{if(!active)return;active=false;const next=[...container.querySelectorAll('.saved-item')].map(x=>array[Number(x.dataset.index)]);array.splice(0,array.length,...next);saveAndRender();};handle.onpointercancel=()=>{active=false;renderDetails();};}}
+// 詳細項目の並び替え（ボタンのみ）
+function enableReordering(container, array) {
+  for (const item of container.querySelectorAll('.saved-item')) {
+    const index = Number(item.dataset.index);
+    item.prepend(makeOrderControls(index, array.length, target => {
+      moveItem(array, index, target);
+      saveAndRender();
+    }));
+  }
+}
 
 /* 写真・動画の追加 */
 function readPhoto(file,apply){if(!file?.type.startsWith('image/'))return alert('画像を選択してください。動画共有は未対応です。');if(file.size>500000)return alert('500KB以下の画像を選択してください。');const dish=currentDish;const reader=new FileReader();reader.onload=()=>{if(currentDish===dish)apply(reader.result);};reader.readAsDataURL(file);}

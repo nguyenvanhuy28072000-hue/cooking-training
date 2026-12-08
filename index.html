@@ -345,50 +345,11 @@ footer {
   border-radius: 8px;
   margin: 10px 0;
 }
-/* 並び替え用 */
-.saved-item {
-  touch-action: auto;
-  position: relative;
-}
-
-.drag-handle {
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.saved-item.dragging {
-  opacity: 0.4;
-  border: 2px dashed #888;
-}
-
-.saved-item.drag-over {
-  border-top: 3px solid #2196F3;
-}
-
-.saved-item .drag-handle {
-  display: inline-block;
-  padding: 8px 12px;
-  margin-right: 8px;
-  background: #e5e5e5;
-  border-radius: 6px;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  font-size: 18px;
-}
-
-  .drag-handle {
-  touch-action: none;
-  cursor: grab;
-  -webkit-touch-callout: none;
-}
-
-.saved-item {
-  transition: opacity 0.15s;
-}
+/* 並び替えボタン */
+.order-controls { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.order-controls button { min-height:40px; padding:8px 12px; background:#eee; color:#222; margin:0; }
+.order-controls button:disabled { opacity:.35; cursor:default; }
+.dish-item .order-controls { flex-basis:100%; }
 dialog{width:min(90vw,600px);max-height:80vh;overflow:auto;border:0;border-radius:12px;padding:20px} dialog input{width:100%;padding:12px} dialog button{margin:4px} .dish-item{margin:8px 0}.dish-item { flex-wrap: wrap; margin-bottom: 8px; }
 .dish-item .dish { min-width: 120px; }
 </style>

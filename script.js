@@ -947,3 +947,58 @@ auth.onAuthStateChanged(async user => {
     detailPage.style.display = "none";
   }
 });
+
+// ==================================
+// Firestoreバックアップ（一時機能）
+// ==================================
+function downloadFirestoreBackup() {
+
+  if (!auth.currentUser) {
+    alert("管理者ログインが必要です。");
+    return;
+  }
+
+  manualRef.get().then(snapshot => {
+
+    if (!snapshot.exists) {
+      alert("バックアップするデータがありません。");
+      return;
+    }
+
+    const data = snapshot.data();
+
+    const backup = {
+      backupDate: new Date().toISOString(),
+      documentPath: "manuals/cookingTraining",
+      data: data
+    };
+
+    const json = JSON.stringify(backup, null, 2);
+
+    const blob = new Blob(
+      [json],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download =
+      "cookingTraining-backup-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+
+    alert("バックアップファイルを保存しました。");
+
+  }).catch(error => {
+    console.error(error);
+    alert("バックアップに失敗しました。");
+  });
+}

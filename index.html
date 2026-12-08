@@ -389,7 +389,7 @@ footer {
 .saved-item {
   transition: opacity 0.15s;
 }
-</style>
+dialog{width:min(90vw,600px);max-height:80vh;overflow:auto;border:0;border-radius:12px;padding:20px} dialog input{width:100%;padding:12px} dialog button{margin:4px} .dish-item{margin:8px 0}</style>
 </head>
 
 <body>
@@ -423,25 +423,14 @@ footer {
   <p id="loginError"></p>
 </div>
 
-  <div id="homePage">
+  <div id="homePage" style="display:none">
     <button onclick="downloadFirestoreBackup()"
   style="background:#1976d2;color:white;padding:12px;border:0;border-radius:8px;margin:10px;">
   データをバックアップ
 </button>
 
     
-<button
-  onclick="migrateCookingDataV1()"
-  style="
-    background:#d97706;
-    color:white;
-    padding:12px;
-    border:0;
-    border-radius:8px;
-    margin:10px;
-  ">
-  新しいデータ構造へ移行
-</button>
+
 
     
     <div class="top-area">
@@ -450,7 +439,7 @@ footer {
   ログアウト
 </button>
       <button class="add-category" onclick="addCategory()">
-        ＋ カテゴリー追加
+        ＋ フォルダ追加
       </button>
     </div>
 
@@ -529,13 +518,7 @@ footer {
           onchange="addMedia(this)">
       </label>
 
-      <label class="upload-button">
-        🎥 動画を追加
-        <input type="file"
-          accept="video/*"
-          multiple
-          onchange="addMedia(this)">
-      </label>
+      <p>動画共有は今後対応予定です。</p>
     </div>
 
     <div id="mediaList"></div>

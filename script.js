@@ -1002,3 +1002,218 @@ function downloadFirestoreBackup() {
     alert("バックアップに失敗しました。");
   });
 }
+
+/* =========================================
+   旧データ → 新データ構造への移行
+   一度だけ実行する
+========================================= */
+
+async function migrateCookingDataV1() {
+
+  if (!auth.currentUser) {
+    alert("管理者ログインが必要です。");
+    return;
+  }
+
+  const confirmed = confirm(
+    "既存の料理データを新しい保存形式へ移行します。\n" +
+    "旧データは削除しません。\n\n" +
+    "移行を開始しますか？"
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    // 最新の旧データを取得
+    const oldSnapshot = await manualRef.get();
+
+    if (!oldSnapshot.exists) {
+      alert("既存データが見つかりません。");
+      return;
+    }
+
+    const oldCategories =
+      oldSnapshot.data().categories || [];
+
+    if (!oldCategories.length) {
+      alert("移行するカテゴリーがありません。");
+      return;
+    }
+
+    const baseRef = db
+      .collection("manuals")
+      .doc("cookingTraining");
+
+    const foldersRef = baseRef.collection("folders");
+    const dishesRef = baseRef.collection("dishes");
+    const linksRef = baseRef.collection("folderDishLinks");
+
+    const migrationRef = baseRef
+      .collection("migration")
+      .doc("v1");
+
+    // 二重移行を防止
+    const migrationSnapshot = await migrationRef.get();
+
+    if (migrationSnapshot.exists) {
+      alert("このデータはすでに移行済みです。");
+      return;
+    }
+
+    // 新しい保存先にデータがないことを確認
+    const foldersSnapshot = await foldersRef.limit(1).get();
+    const dishesSnapshot = await dishesRef.limit(1).get();
+    const linksSnapshot = await linksRef.limit(1).get();
+
+    if (
+      !foldersSnapshot.empty ||
+      !dishesSnapshot.empty ||
+      !linksSnapshot.empty
+    ) {
+      alert(
+        "新しい保存先にすでにデータがあります。\n" +
+        "安全のため移行を中止しました。"
+      );
+      return;
+    }
+
+    // IDの重複・不正を確認
+    const folderIds = new Set();
+    const dishIds = new Set();
+
+    for (const category of oldCategories) {
+
+      if (
+        !category.id ||
+        typeof category.id !== "string" ||
+        category.id.includes("/")
+      ) {
+        throw new Error("カテゴリーIDが不正です。");
+      }
+
+      if (folderIds.has(category.id)) {
+        throw new Error("カテゴリーIDが重複しています。");
+      }
+
+      folderIds.add(category.id);
+
+      for (const dish of category.dishes || []) {
+
+        if (
+          !dish.id ||
+          typeof dish.id !== "string" ||
+          dish.id.includes("/")
+        ) {
+          throw new Error("料理IDが不正です。");
+        }
+
+        if (dishIds.has(dish.id)) {
+          throw new Error(
+            "料理IDが重複しています: " + dish.name
+          );
+        }
+
+        dishIds.add(dish.id);
+      }
+    }
+
+    // Firestore batchは500操作まで
+    const operationCount =
+      oldCategories.length +
+      dishIds.size +
+      oldCategories.reduce(
+        (total, category) =>
+          total + (category.dishes || []).length,
+        0
+      ) + 1;
+
+    if (operationCount > 500) {
+      throw new Error(
+        "データ件数が500操作を超えています。分割移行が必要です。"
+      );
+    }
+
+    const batch = db.batch();
+
+    // カテゴリーをフォルダとして登録
+    oldCategories.forEach((category, index) => {
+
+      const folderRef = foldersRef.doc(category.id);
+
+      batch.set(folderRef, {
+        name: category.name || "名称未設定",
+        parentId: null,
+        sortOrder: index,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      // 料理本体とフォルダへのリンク
+      (category.dishes || []).forEach((dish, dishIndex) => {
+
+        const dishRef = dishesRef.doc(dish.id);
+
+        const details = dish.details || {};
+
+        batch.set(dishRef, {
+          name: dish.name || "名称未設定",
+          details: {
+            materials: Array.isArray(details.materials)
+              ? details.materials : [],
+            steps: Array.isArray(details.steps)
+              ? details.steps : [],
+            checks: Array.isArray(details.checks)
+              ? details.checks : [],
+            media: Array.isArray(details.media)
+              ? details.media : []
+          },
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        const linkId =
+          encodeURIComponent(category.id) +
+          "__" +
+          encodeURIComponent(dish.id);
+
+        const linkRef = linksRef.doc(linkId);
+
+        batch.set(linkRef, {
+          folderId: category.id,
+          dishId: dish.id,
+          sortOrder: dishIndex,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+      });
+    });
+
+    // 移行完了記録
+    batch.set(migrationRef, {
+      version: 1,
+      categoryCount: oldCategories.length,
+      dishCount: dishIds.size,
+      completedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await batch.commit();
+
+    alert(
+      "移行が完了しました。\n\n" +
+      "カテゴリー：" + oldCategories.length + "\n" +
+      "料理：" + dishIds.size
+    );
+
+  } catch (error) {
+
+    console.error("移行エラー:", error);
+
+    alert(
+      "移行に失敗しました。\n" +
+      error.message +
+      "\n\n旧データは削除していません。"
+    );
+
+  }
+}

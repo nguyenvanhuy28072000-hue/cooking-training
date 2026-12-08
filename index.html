@@ -3,7 +3,7 @@
 <html lang="ja">
 <head>
 
-<link rel="apple-touch-icon" href=" 065988E7-C524-4ED3-B492-3B823A6E61B6.png">
+<link rel="apple-touch-icon" href="065988E7-C524-4ED3-B492-3B823A6E61B6.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>調理講習</title>
@@ -352,6 +352,56 @@ footer {
 .dish-item .order-controls { flex-basis:100%; }
 dialog{width:min(90vw,600px);max-height:80vh;overflow:auto;border:0;border-radius:12px;padding:20px} dialog input{width:100%;padding:12px} dialog button{margin:4px} .dish-item{margin:8px 0}.dish-item { flex-wrap: wrap; margin-bottom: 8px; }
 .dish-item .dish { min-width: 120px; }
+
+/* Ver.5 Natural Green */
+:root { --forest:#245c45; --green:#287a50; --mint:#e3efe6; --paper:#f3f7f2; --ink:#23382e; --line:#d5e3d8; }
+body { background:var(--paper); color:var(--ink); line-height:1.55; }
+header { background:linear-gradient(120deg,#204e3b,#327557); padding:26px 20px; border-bottom:4px solid #a9c9a8; }
+header h1 { letter-spacing:.08em; font-size:clamp(19px,4vw,25px); }
+header p { color:#e0f0e4; }
+main { padding-top:24px; }
+h2,h3 { color:var(--forest); overflow-wrap:anywhere; }
+button { font-family:inherit; font-weight:600; min-height:44px; cursor:pointer; border:1px solid transparent; border-radius:9px; transition:background .15s; overflow-wrap:anywhere; }
+button:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid #78aa88; outline-offset:2px; }
+button:disabled { opacity:.4; cursor:default; }
+button:not(:disabled):active { filter:brightness(.92); }
+.category,#detailPage { background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 3px 12px #245c450b; }
+.back-button,.small-button { background:#e8efe9; color:var(--forest); border:1px solid var(--line); }
+.empty,.detail-placeholder { color:#62756a; }
+footer { color:#64786b; letter-spacing:.1em; }
+input,textarea { font-family:inherit; accent-color:var(--green); }
+
+.top-area { flex-wrap:wrap; }
+.top-area h2 { flex:1 1 180px; }
+#loginPage { max-width:440px; margin:24px auto; padding:24px; background:white; border:1px solid var(--line); border-radius:16px; }
+#loginPage input { display:block; width:100%; margin:12px 0; padding:12px; border:1px solid var(--line); border-radius:9px; font-size:16px; }
+#loginPage button,.add-category,.save-button { background:var(--forest); color:white; }
+#loginPage button { width:100%; }
+#loginError { color:#a32929; }
+#homePage > button { background:#e3efe6; color:var(--forest); border:1px solid var(--line); margin:0 0 14px; }
+.top-area button:not(.add-category) { background:#e8efe9; color:var(--forest); }
+#categoryList > h3 { font-size:15px; color:#526b5b; }
+.category { padding:14px; }
+.category > .dish { display:block; width:100%; background:var(--mint); margin-bottom:8px; }
+.dish-item { background:white; border:1px solid var(--line); border-radius:13px; padding:12px; }
+.dish { background:#edf5ed; color:var(--forest); border:1px solid #dce9de; }
+.dish:hover { background:#dcecdf; }
+.add-dish,.add-button,.upload-button { background:var(--green); color:white; border:1px solid transparent; }
+.add-dish { margin:8px 0 16px; min-height:52px; font-weight:700; }
+.library-button { background:var(--forest); text-align:left; padding-left:18px; }
+.detail-section { border-top:1px solid var(--line); margin-top:12px; }
+.detail-section h3 { background:var(--mint); padding:10px 12px; border-radius:8px; }
+.detail-section input,.detail-section textarea,dialog input { border:1px solid #b9cdbd; background:white; color:var(--ink); font-size:16px; }
+.input-row input { min-width:0; }
+.saved-item { background:#f7faf7; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere; }
+.order-controls button,.saved-item .order-controls button { background:#e7ede9; color:#43574b; border:1px solid #d4dfd6; min-height:44px; }
+button.action-edit,.saved-item button.action-edit,.item-actions button.action-edit { background:#e3edfc; color:#174c99; border:1px solid #c7daf5; }
+button.action-delete,.saved-item button.action-delete,.item-actions button.action-delete { background:#fce8e6; color:#a32929; border:1px solid #f1ceca; }
+button.action-add { background:var(--green); color:white; }
+dialog { color:var(--ink); background:white; box-shadow:0 12px 50px #173b3050; }
+dialog::backdrop { background:#173b3066; }
+@media(max-width:480px) { main { padding:16px 12px 40px; } #detailPage { padding:14px; } .order-controls { gap:4px; } .order-controls button { padding:8px 10px; } }
+
 </style>
 </head>
 
@@ -388,7 +438,7 @@ dialog{width:min(90vw,600px);max-height:80vh;overflow:auto;border:0;border-radiu
 
   <div id="homePage" style="display:none">
     <button onclick="downloadFirestoreBackup()"
-  style="background:#1976d2;color:white;padding:12px;border:0;border-radius:8px;margin:10px;">
+>
   データをバックアップ
 </button>
 

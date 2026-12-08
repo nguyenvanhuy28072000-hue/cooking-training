@@ -11,7 +11,7 @@ const children = () => sorted(data.folders.filter(f=>f.parentId===folderId));
 const links = () => sorted(data.folderDishLinks.filter(l=>l.folderId===folderId));
 const findDish = id => data.dishes.find(d=>d.id===id);
 const findFolder = id => data.folders.find(f=>f.id===id);
-function button(label,fn,cls='small-button'){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b;}
+function button(label,fn,cls='small-button'){const b=document.createElement('button');b.textContent=label;b.className=cls;if(/削除|^外す$/.test(label))b.classList.add('action-delete');else if(/編集|変更/.test(label))b.classList.add('action-edit');else if(/新しい料理を作成/.test(label))b.classList.add('action-add');if(label==='すべての料理')b.classList.add('library-button');b.onclick=fn;return b;}
 function pathName(){let f=findFolder(folderId), names=[], seen=new Set();while(f&&!seen.has(f.id)){seen.add(f.id);names.unshift(f.name);f=findFolder(f.parentId);}return ['料理カテゴリー',...names].join(' / ');}
 function navigate(id){folderId=id;renderHome();}
 function navigation(container){container.replaceChildren();if(folderId!==null&&!findFolder(folderId))folderId=null;const h=document.createElement('h3');h.textContent=pathName();container.append(h);if(folderId!==null)container.append(button('← 上のフォルダ',()=>navigate(findFolder(folderId)?.parentId??null)));}
@@ -86,8 +86,8 @@ function renderDetails() {
         ：${escapeHTML(item.amount)}
 
         <div class="item-actions">
-          <button onclick="editMaterial(${index})">編集</button>
-          <button onclick="removeMaterial(${index})">削除</button>
+          <button class="action-edit" onclick="editMaterial(${index})">編集</button>
+          <button class="action-delete" onclick="removeMaterial(${index})">削除</button>
         </div>
       </div>
     `).join("");
@@ -111,10 +111,10 @@ function renderDetails() {
         ` : ""}
 
         <div class="item-actions">
-          <button onclick="editStep(${index})">編集</button>
-          <button onclick="replaceStepPhoto(${index})">写真変更</button>
-          <button onclick="deleteStepPhoto(${index})">写真削除</button>
-          <button onclick="removeStep(${index})">工程削除</button>
+          <button class="action-edit" onclick="editStep(${index})">編集</button>
+          <button class="action-edit" onclick="replaceStepPhoto(${index})">写真変更</button>
+          <button class="action-delete" onclick="deleteStepPhoto(${index})">写真削除</button>
+          <button class="action-delete" onclick="removeStep(${index})">工程削除</button>
         </div>
       </div>
     `).join("");
@@ -137,8 +137,8 @@ function renderDetails() {
         </label>
 
         <div class="item-actions">
-          <button onclick="editCheck(${index})">編集</button>
-          <button onclick="removeCheck(${index})">削除</button>
+          <button class="action-edit" onclick="editCheck(${index})">編集</button>
+          <button class="action-delete" onclick="removeCheck(${index})">削除</button>
         </div>
       </div>
     `).join("");
@@ -261,10 +261,12 @@ function renderMedia() {
 
     const editButton = document.createElement("button");
     editButton.textContent = "ファイル変更";
+    editButton.className = "action-edit";
     editButton.onclick = () => replaceMedia(index);
 
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "削除";
+    deleteButton.className = "action-delete";
     deleteButton.onclick = () => deleteMedia(index);
 
     box.appendChild(editButton);

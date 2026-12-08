@@ -108,6 +108,36 @@ footer {
   color: #999;
   font-size: 11px;
 }
+
+/* Ver.5 Natural Green */
+:root { --forest:#245c45; --green:#287a50; --mint:#e3efe6; --paper:#f3f7f2; --ink:#23382e; --line:#d5e3d8; }
+body { background:var(--paper); color:var(--ink); line-height:1.55; }
+header { background:linear-gradient(120deg,#204e3b,#327557); padding:26px 20px; border-bottom:4px solid #a9c9a8; }
+header h1 { letter-spacing:.08em; font-size:clamp(19px,4vw,25px); }
+header p { color:#e0f0e4; }
+main { padding-top:24px; }
+h2,h3 { color:var(--forest); overflow-wrap:anywhere; }
+button { font-family:inherit; font-weight:600; min-height:44px; cursor:pointer; border:1px solid transparent; border-radius:9px; transition:background .15s; overflow-wrap:anywhere; }
+button:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid #78aa88; outline-offset:2px; }
+button:disabled { opacity:.4; cursor:default; }
+button:not(:disabled):active { filter:brightness(.92); }
+.category,#detailPage { background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 3px 12px #245c450b; }
+.back-button,.small-button { background:#e8efe9; color:var(--forest); border:1px solid var(--line); }
+.empty,.detail-placeholder { color:#62756a; }
+footer { color:#64786b; letter-spacing:.1em; }
+input,textarea { font-family:inherit; accent-color:var(--green); }
+
+.dish-button { background:white; color:var(--forest); border:1px solid var(--line); border-radius:12px; min-height:58px; box-shadow:0 2px 6px #245c4509; }
+.dish-button:hover { background:var(--mint); }
+.dish-button::after { content:'›'; float:right; color:#527b60; }
+#categoryList h3 { color:#526b5b; font-size:15px; }
+.section { border-top:1px solid var(--line); }
+.section h3 { background:var(--mint); border-radius:8px; padding:10px 12px; }
+.item { background:#f7faf7; border:1px solid var(--line); overflow-wrap:anywhere; }
+.step-number { color:var(--green); font-size:13px; letter-spacing:.06em; margin-bottom:6px; }
+.item input[type=checkbox] { width:22px; height:22px; vertical-align:middle; margin-right:8px; }
+@media(max-width:480px) { #detailPage { padding:14px; } }
+
 </style>
 </head>
 

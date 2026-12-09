@@ -447,7 +447,7 @@ dialog::backdrop { background:#173b3066; }
   <p id="loginError"></p>
 </div>
 
-  <div id="homePage" style="display:none">
+  <div id="homePage" style="display:none"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" onclick="openMaintenance('translation')">🌐 一括翻訳</button><button type="button" onclick="openMaintenance('photo')">写真の一括圧縮</button></div><p id="photoUsage"></p>
     <button onclick="downloadFirestoreBackup()"
 >
   データをバックアップ
@@ -482,7 +482,7 @@ dialog::backdrop { background:#173b3066; }
     ← 料理一覧に戻る
   </button>
 
-  <h2 id="detailDishName"></h2><button onclick="translateCurrentDish()">🌐 翻訳・編集</button>
+  <h2 id="detailDishName"></h2><p id="dishPhotoUsage"></p><p id="photoStatus" aria-live="polite"></p><button onclick="translateCurrentDish()">🌐 翻訳・編集</button>
 
   <!-- 材料 -->
   <div class="detail-section">
@@ -585,7 +585,7 @@ dialog::backdrop { background:#173b3066; }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script src="firebase-config.js"></script>
-<script src="translation.js?v=6"></script><script src="script.js?v=6"></script>
+<script src="translation.js?v=6"></script><script src="script.js?v=6.2"></script>
 
 </body>
 </html>

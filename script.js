@@ -76,6 +76,7 @@ function renderDetails(){updatePhotoUsage();
   if (!currentDish) return;
 
   const d = currentDish.details;
+  renderCoverPhoto();
 
   // 材料
   document.getElementById("materialList").innerHTML =
@@ -473,7 +474,7 @@ function editTranslations(record,folder=false){
 }
 async function translateCurrentDish(){try{if(!currentDish||!(await saveData()))return;const snap=await refs.dishes.doc(currentDish.id).get();if(snap.exists)editTranslations({...snap.data(),id:snap.id});}catch(e){report(e);}}
 
-function photoSlots(details){return [...(details.steps||[]).filter(x=>typeof x.photo==='string'&&x.photo.startsWith('data:image/')).map(x=>[x,'photo']),...(details.media||[]).filter(x=>typeof x.data==='string'&&x.data.startsWith('data:image/')).map(x=>[x,'data'])];}
+function photoSlots(details){return [...(typeof details.coverPhoto==='string'&&details.coverPhoto.startsWith('data:image/')?[[details,'coverPhoto']]:[]),...(details.steps||[]).filter(x=>typeof x.photo==='string'&&x.photo.startsWith('data:image/')).map(x=>[x,'photo']),...(details.media||[]).filter(x=>typeof x.data==='string'&&x.data.startsWith('data:image/')).map(x=>[x,'data'])];}
 function photoBytes(d){return photoSlots(d.details||{}).reduce((n,[x,k])=>n+x[k].length,0);}
 function updatePhotoUsage(){const el=document.getElementById('photoUsage');if(el)el.textContent='全料理の画像保存容量（概算）：'+(data.dishes.reduce((n,d)=>n+photoBytes(d),0)/1024/1024).toFixed(2)+' MB';const detail=document.getElementById('dishPhotoUsage');if(detail)detail.textContent=currentDish?'この料理の画像保存容量：約 '+Math.round(photoBytes(currentDish)/1024)+' KB':'';}
 function openMaintenance(mode){
@@ -516,3 +517,24 @@ function openMaintenance(mode){
  });
  dialog.oncancel=e=>{if(running)e.preventDefault();};dialog.onclose=()=>dialog.remove();dialog.append(title,note);if(mode!=='photo')dialog.append(select);dialog.append(start,stop,progress,status,close);document.body.append(dialog);dialog.showModal();
 }
+
+function renderCoverPhoto(){
+ const img=document.getElementById('coverPreview'),del=document.getElementById('coverDelete'),src=currentDish?.details?.coverPhoto;
+ const valid=typeof src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src);
+ img.hidden=del.hidden=!valid;img.style.display=valid?'block':'none';del.style.display=valid?'':'none';
+ if(valid)img.src=src;else img.removeAttribute('src');
+}
+async function changeCoverPhoto(dish,src){
+ if(currentDish!==dish)return;
+ const old=dish.details.coverPhoto;
+ if(src)dish.details.coverPhoto=src;else delete dish.details.coverPhoto;
+ if(!(await saveData())&&dish.details.coverPhoto===(src||undefined)){
+ if(old)dish.details.coverPhoto=old;else delete dish.details.coverPhoto;
+ }
+ if(currentDish===dish)renderDetails();
+}
+function setCoverPhoto(input){
+ const file=input.files[0],dish=currentDish;input.value='';
+ if(file&&dish)readPhoto(file,result=>{changeCoverPhoto(dish,result);});
+}
+function deleteCoverPhoto(){if(currentDish&&confirm('完成写真を削除しますか？'))changeCoverPhoto(currentDish,'');}

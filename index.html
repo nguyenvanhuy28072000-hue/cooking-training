@@ -482,7 +482,7 @@ dialog::backdrop { background:#173b3066; }
     ← 料理一覧に戻る
   </button>
 
-  <h2 id="detailDishName"></h2><p id="dishPhotoUsage"></p><p id="photoStatus" aria-live="polite"></p><button onclick="translateCurrentDish()">🌐 翻訳・編集</button>
+  <h2 id="detailDishName"></h2><div class="detail-section"><h3>完成写真</h3><img id="coverPreview" alt="完成写真" hidden style="max-width:220px;width:100%;border-radius:12px"><label for="coverInput">完成写真を登録・変更</label><input id="coverInput" type="file" accept="image/*" onchange="setCoverPhoto(this)"><button type="button" id="coverDelete" onclick="deleteCoverPhoto()" hidden>完成写真を削除</button></div><p id="dishPhotoUsage"></p><p id="photoStatus" aria-live="polite"></p><button onclick="translateCurrentDish()">🌐 翻訳・編集</button>
 
   <!-- 材料 -->
   <div class="detail-section">
@@ -585,7 +585,7 @@ dialog::backdrop { background:#173b3066; }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script src="firebase-config.js"></script>
-<script src="translation.js?v=6"></script><script src="script.js?v=6.2"></script>
+<script src="translation.js?v=6"></script><script src="script.js?v=6.3"></script>
 
 </body>
 </html>

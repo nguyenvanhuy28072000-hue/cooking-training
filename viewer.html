@@ -149,6 +149,15 @@ input,textarea { font-family:inherit; accent-color:var(--green); }
 .home-search-results button { width:100%; text-align:left; margin:0; min-height:44px; }
 .home-search-results p { margin:4px 0; color:#43574b; }
 
+.dish-heading{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.dish-heading h2{min-width:0;overflow-wrap:anywhere}
+#coverOpen{flex:0 0 42%;max-width:240px;padding:0;background:transparent;border:0;cursor:zoom-in}
+#coverOpen[hidden]{display:none!important}
+#dishCover{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:12px}
+#coverDialog{max-width:92vw;max-height:90vh;border:0;border-radius:12px;padding:12px}
+#coverDialog::backdrop{background:rgba(0,0,0,.75)}
+#coverLarge{display:block;max-width:85vw;max-height:75vh;object-fit:contain}
+#coverClose{display:block;margin-left:auto}
 </style>
 </head>
 
@@ -176,7 +185,7 @@ input,textarea { font-family:inherit; accent-color:var(--green); }
       ← 料理一覧に戻る
     </button>
 
-    <h2 id="dishName"></h2>
+    <div class="dish-heading"><h2 id="dishName"></h2><button type="button" id="coverOpen" hidden><img id="dishCover" alt=""></button></div><dialog id="coverDialog"><button type="button" id="coverClose" aria-label="Close">×</button><img id="coverLarge" alt=""></dialog>
 
     <div class="section">
       <h3>① 材料・分量</h3>
@@ -207,7 +216,7 @@ input,textarea { font-family:inherit; accent-color:var(--green); }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script src="firebase-config.js"></script>
-<script src="translation.js?v=6"></script><script src="viewer.js?v=6"></script>
+<script src="translation.js?v=6"></script><script src="viewer.js?v=6.3"></script>
 
 </body>
 </html>

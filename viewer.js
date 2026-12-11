@@ -40,6 +40,10 @@ function openDish(dishId){currentViewerDishId=dishId;const selected=findDish(dis
   document.getElementById("homePage").style.display = "none";
   document.getElementById("detailPage").style.display = "block";
   document.getElementById("dishName").textContent = tr(selected,selected.name);
+  const cover=document.getElementById('dishCover'),open=document.getElementById('coverOpen');
+  const valid=typeof d.coverPhoto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.coverPhoto);
+  open.hidden=!valid;
+  if(valid){cover.src=d.coverPhoto;cover.alt=tr(selected,selected.name);open.setAttribute('aria-label',cover.alt);}else cover.removeAttribute('src');
 
   document.getElementById("materials").innerHTML =
     (d.materials || []).map(item => `
@@ -126,3 +130,12 @@ function localizeUI(){
  document.getElementById('translationNotice').textContent=lang==='ja'?'':ui('','Mục chưa dịch hiển thị tiếng Nhật.','Untranslated items appear in Japanese.','未翻译内容显示日语。');
 }
 langSelect.onchange=()=>{lang=langSelect.value;try{localStorage.setItem('cookingLanguage',lang)}catch(e){}localizeUI();renderHome();if(currentViewerDishId)openDish(currentViewerDishId);};localizeUI();
+
+const coverDialog=document.getElementById('coverDialog');
+document.getElementById('coverOpen').onclick=()=>{
+ const img=document.getElementById('dishCover'),large=document.getElementById('coverLarge');
+ large.src=img.src;large.alt=img.alt;
+ if(typeof coverDialog.showModal==='function')coverDialog.showModal();
+};
+document.getElementById('coverClose').onclick=()=>coverDialog.close();
+coverDialog.onclick=e=>{if(e.target===coverDialog)coverDialog.close();};
